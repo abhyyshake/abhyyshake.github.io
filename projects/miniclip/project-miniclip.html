@@ -7,11 +7,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <meta name="description"
-        content="Lightweight CLIP style vision language model optimized for low resource deployment.">
+        content="MiniCLIP: From-scratch dual-encoder CLIP vision-language model trained on Flickr30k and optimized to 9.47 MB via ONNX Runtime Int8 quantization.">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+        rel="stylesheet">
     <link rel="stylesheet" href="../../style.css">
 </head>
 
@@ -37,104 +39,135 @@
 
             <div class="project-title-bar">
 
-                <h2>NanoCLIP : Vision Contrastive Learning Model</h2>
+                <h2>MiniCLIP : Vision-Language Contrastive Model</h2>
 
-                <a href="https://github.com/kapoor-abhi/nano_clip" target="_blank" rel="noopener" class="github-btn">
+                <a href="https://github.com/abhyyshake/Nano_Clip" target="_blank" rel="noopener" class="github-btn">
                     View on GitHub
                 </a>
 
             </div>
 
             <p>
-                MiniCLIP is a from scratch implementation of the CLIP architecture,
-                designed as a lightweight and deployable vision language model.
+                MiniCLIP (NanoCLIP) is a from-scratch PyTorch implementation of OpenAI's Contrastive Language&ndash;Image
+                Pre-training (CLIP) architecture, engineered specifically as a compact, edge-deployable vision-language
+                model.
             </p>
 
             <p>
-                The system learns a shared embedding space for images and text,
-                enabling zero shot classification and semantic retrieval using
-                vector similarity.
+                Rather than predicting fixed class labels, MiniCLIP aligns images and natural-language captions inside a
+                shared L2-normalized 256-dimensional embedding space — enabling zero-shot image classification and
+                cross-modal semantic retrieval via cosine similarity.
             </p>
 
 
             <!-- ARCHITECTURE -->
 
-            <h3>Model Architecture</h3>
+            <h3>Dual-Encoder Architecture &amp; Contrastive Alignment</h3>
 
-            <div class="project-image-center">
-                <img src="architecture.png" alt="MiniCLIP Architecture">
+            <div class="mermaid-card">
+                <pre class="mermaid">
+flowchart LR
+    IMG["Image&lt;br/&gt;128&times;128"] --> VIT["4L ViT&lt;br/&gt;16&times;16, 256d"]
+    TXT["Caption&lt;br/&gt;&le;64 BPE"] --> TXTE["4L Text&lt;br/&gt;10K, 256d"]
+    VIT --> PROJ["L2-Norm&lt;br/&gt;256d Space"]
+    TXTE --> PROJ
+    PROJ --> LOSS["Cosine InfoNCE&lt;br/&gt;&rarr; ONNX Int8"]
+                </pre>
+                <p class="mermaid-caption">Dual-encoder Vision &amp; Text Transformer architecture with symmetric contrastive alignment and ONNX Int8 export</p>
             </div>
 
-            <p>
-                The model follows a dual encoder transformer design consisting
-                of a Vision Transformer and a Text Transformer.
-            </p>
-
             <ul>
-                <li>Vision Encoder based on ViT</li>
-                <li>Text Encoder with custom tokenizer</li>
-                <li>Shared embedding space of 256 dimensions</li>
-                <li>Contrastive learning objective</li>
+                <li><strong>Vision Encoder (ViT):</strong> Splits <code>128 &times; 128</code> RGB images into 64
+                    non-overlapping <code>16 &times; 16</code> patches via a strided <code>Conv2d</code> stem, prepends
+                    a learnable <code>[CLS]</code> token with learned positional embeddings, and processes them through
+                    4 pre-norm (<code>norm_first=True</code>) Transformer layers (<code>d_model=256</code>, 4 heads,
+                    <code>1024</code> GELU FFN, dropout <code>0.1</code>).</li>
+                <li><strong>Text Encoder &amp; Custom BPE:</strong> Tokenizes captions up to 64 tokens using a custom
+                    10,000-vocab Byte-Pair Encoding tokenizer trained directly on Flickr30k captions, followed by a
+                    4-layer pre-norm Transformer encoder with padding masks and <code>[CLS]</code> projection.</li>
+                <li><strong>Symmetric Contrastive Objective:</strong> Both encoders project to 256-d vectors followed by
+                    <code>LayerNorm</code> and unit L2 normalization. Pairwise cosine similarities are scaled by a
+                    learnable temperature parameter (<code>logit_scale</code> initialized to <code>2.6592</code>,
+                    i.e. <code>ln(1/0.07)</code>) and optimized with symmetric image-to-text and text-to-image
+                    cross-entropy loss.</li>
             </ul>
 
-
-            <!-- DATASET -->
-
-            <h3>Training Dataset</h3>
-
-            <p>
-                The model was trained on the Flickr30k dataset,
-                containing 30,000 images with multiple captions per image.
-            </p>
-
-
-            <!-- TOKENIZATION -->
-
-            <h3>Text Processing</h3>
-
-            <p>
-                A custom Byte Pair Encoding tokenizer was trained on caption data
-                using the HuggingFace Tokenizers library.
-            </p>
-
-            <ul>
-                <li>Vocabulary optimized for multimodal alignment</li>
-                <li>Maximum sequence length of 64 tokens</li>
-                <li>Efficient tokenization pipeline</li>
-            </ul>
+            <div class="spec-table-wrap">
+                <table class="spec-table">
+                    <thead>
+                        <tr>
+                            <th>Component</th>
+                            <th>Configuration</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Dataset</strong></td>
+                            <td>Flickr30k (30,000 images &times; 5 captions/image)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Vision / Text Depth</strong></td>
+                            <td>4 layers, 4 heads, <code>d_model = 256</code>, FFN <code>1024</code>, GELU, Pre-Norm</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Custom Tokenizer</strong></td>
+                            <td>10,000-vocab BPE (HuggingFace Tokenizers), <code>max_len = 64</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Training Setup</strong></td>
+                            <td>30 epochs, batch size <code>256</code>, <code>lr = 1e-3</code>, weight decay <code>1e-4</code></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
 
 
             <!-- OPTIMIZATION -->
 
-            <h3>Model Optimization</h3>
+            <h3>ONNX Dynamic Quantization &amp; Benchmarks</h3>
 
             <div class="project-image-center">
                 <img src="onnx_result.png" alt="ONNX Benchmark Results">
             </div>
 
             <p>
-                Post training optimization was performed using ONNX Runtime
-                dynamic quantization to improve deployment efficiency.
+                Post-training dynamic quantization via ONNX Runtime converts weights from <code>Float32</code> to
+                <code>Int8</code>, slashing footprint by ~73% and accelerating CPU inference with only a 1.25% Top-1
+                accuracy trade-off:
             </p>
 
-            <ul>
-                <li>Float32 to Int8 conversion</li>
-                <li>73 percent model size reduction</li>
-                <li>Improved inference latency</li>
-                <li>Minimal accuracy degradation</li>
-            </ul>
-
-
-            <!-- PERFORMANCE -->
-
-            <h3>Performance Results</h3>
-
-            <ul>
-                <li>Original model size: 35.57 MB</li>
-                <li>Quantized model size: 9.47 MB</li>
-                <li>Top 1 accuracy after quantization: 89.69 percent</li>
-                <li>Inference latency: 10.54 ms</li>
-            </ul>
+            <div class="spec-table-wrap">
+                <table class="spec-table">
+                    <thead>
+                        <tr>
+                            <th>Metric</th>
+                            <th>Original (FP32)</th>
+                            <th>Quantized (ONNX Int8)</th>
+                            <th>Delta</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Model Size</strong></td>
+                            <td><code>35.57 MB</code></td>
+                            <td><code>9.47 MB</code></td>
+                            <td>~73% smaller</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Inference Latency</strong></td>
+                            <td><code>13.99 ms</code></td>
+                            <td><code>10.54 ms</code></td>
+                            <td>~25% faster</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Top-1 Accuracy</strong></td>
+                            <td><code>90.94%</code></td>
+                            <td><code>89.69%</code></td>
+                            <td>&minus;1.25%</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
 
 
             <!-- TRAINING -->
@@ -146,18 +179,19 @@
             </div>
 
             <p>
-                The model was trained for 30 epochs and showed
-                rapid convergence in early stages followed by stable validation.
+                Trained for 30 epochs with large contrastive batches (<code>batch_size = 256</code> providing 255
+                in-batch negatives per pair), the model converged rapidly in the first 10 epochs before settling into
+                stable validation alignment.
             </p>
 
 
             <!-- INFERENCE -->
 
-            <h3>Zero Shot Inference Examples</h3>
+            <h3>Zero-Shot Inference Examples</h3>
 
             <p>
-                The trained model supports zero shot classification
-                and semantic image text matching.
+                Given an unseen image and candidate text descriptions, MiniCLIP computes L2-normalized embeddings and
+                ranks semantic similarity with temperature-scaled softmax confidence across CPU, CUDA, and Apple MPS:
             </p>
 
             <div class="project-image-center">
@@ -195,8 +229,8 @@
             <h3>Technology Stack</h3>
 
             <p>
-                PyTorch, Transformers, HuggingFace Tokenizers,
-                ONNX Runtime, CUDA, MPS
+                PyTorch, Vision Transformer (ViT), HuggingFace Tokenizers (BPE), ONNX Runtime (Int8 Quantization),
+                Pillow, Matplotlib, CUDA, Apple MPS
             </p>
 
 
@@ -209,6 +243,34 @@
     </div>
 
     <script src="../../script.js"></script>
+    <script type="module">
+        import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'base',
+            flowchart: {
+                curve: 'basis',
+                padding: 10,
+                nodeSpacing: 18,
+                rankSpacing: 24,
+                useMaxWidth: true,
+                htmlLabels: false
+            },
+            themeVariables: {
+                fontFamily: 'IBM Plex Sans, -apple-system, BlinkMacSystemFont, sans-serif',
+                fontSize: '14px',
+                primaryColor: '#fffdf7',
+                primaryTextColor: '#14110f',
+                primaryBorderColor: '#0f2e20',
+                lineColor: '#6f655a',
+                secondaryColor: '#f4eee2',
+                tertiaryColor: '#fbf7ef',
+                clusterBkg: '#f4eee2',
+                clusterBorder: '#b08a3a',
+                edgeLabelBackground: '#fbf7ef'
+            }
+        });
+    </script>
 </body>
 
 </html>

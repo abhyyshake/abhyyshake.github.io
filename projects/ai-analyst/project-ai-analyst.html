@@ -3,13 +3,15 @@
 
 <head>
     <meta charset="UTF-8">
-    <title>AI Data Analyst Agent — Abhishek Kapoor</title>
+    <title>Maya - AI Data Analyst — Abhishek Kapoor</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description"
-        content="Enterprise grade autonomous AI data analytics system built with LangGraph and LLM orchestration.">
+        content="Hierarchical multi-agent AI data analyst built with LangGraph, DuckDB, Pydantic guardrails, sandboxed self-healing code execution, and PostgreSQL HITL checkpointing.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+        rel="stylesheet">
     <link rel="stylesheet" href="../../style.css">
 </head>
 
@@ -31,9 +33,9 @@
 
             <div class="project-title-bar">
 
-                <h2>AI Data Analyst Agent</h2>
+                <h2>Maya - AI Data Analyst</h2>
 
-                <a href="https://github.com/kapoor-abhi/ai-data-analyst-unified" target="_blank" rel="noopener"
+                <a href="https://github.com/abhyyshake/ai-data-analyst-unified" target="_blank" rel="noopener"
                     class="github-btn">
                     View on GitHub
                 </a>
@@ -41,68 +43,139 @@
             </div>
 
             <p>
-                A multi agent AI system that automates ETL, cleaning, analysis with always human in the loop and self
-                correcting capabilities, and allow users to query and clean the data using natural language.
+                A hierarchical multi-agent AI system that automates the full ETL lifecycle — ingestion, schema merging,
+                deterministic data cleaning, natural-language SQL querying, and chart generation — with
+                Human-in-the-Loop (HITL) approval gates and autonomous self-healing code execution.
             </p>
 
             <p>
-                The user ingests raw datasets, the system profiles schema structures, proposes deterministic cleaning
-                strategies,
-                executes transformations securely using sandbox on human approval, and provides conversational SQL and
-                visualization interfaces allowing users to query and clean the data using natural language.
+                Designed as a LangGraph "Graph of Graphs" with asynchronous PostgreSQL checkpointing, the system pairs
+                dual-model routing (Llama-3.1-8B for fast intent classification, Llama-3.3-70B for reasoning and code
+                generation) with zero-copy in-memory DuckDB SQL and process-isolated Python sandboxing.
             </p>
+
+
+            <!-- SYSTEM ARCHITECTURE -->
 
             <h3>System Architecture</h3>
 
-            <div class="project-image-center">
-                <img src="architecture.png" alt="Architecture Diagram">
+            <div class="mermaid-card">
+                <pre class="mermaid">
+flowchart LR
+    ING["1. Ingest&lt;br/&gt;SHA-256 + .pkl"] --> MRG["2. Merge&lt;br/&gt;HITL + Audit"]
+    MRG --> CLN["3. Clean&lt;br/&gt;Pydantic + Sandbox"]
+    CLN --> RTE{"4. 8B Router"}
+    RTE -- "SQL" --> SQL["70B DuckDB&lt;br/&gt;In-Mem SQL"]
+    RTE -- "Viz" --> VIZ["70B Charts&lt;br/&gt;DockerREPL"]
+                </pre>
+                <p class="mermaid-caption">Hierarchical LangGraph ETL and dual-model analytics pipeline with HITL
+                    checkpoints and sandboxed execution</p>
             </div>
 
-            <p>
-                The core workflow is orchestrated using LangGraph as a Super Graph containing independently compiled sub
-                graphs.
-            </p>
-
             <ul>
-                <li><strong>Ingestion Agent:</strong> Optimized dataset loading with vectorized Pandas processing.</li>
-                <li><strong>Merging Agent:</strong> Intelligent schema similarity analysis and automated join strategy
-                    generation.</li>
-                <li><strong>Cleaning Agent:</strong> Profiler, Strategist, and Engineer nodes generating structured
-                    Pydantic cleaning plans.</li>
-                <li><strong>Chat Agent:</strong> Semantic routing to DuckDB SQL expert or Python visualization node.
+                <li><strong>Ingestion &amp; Memory Optimization:</strong> SHA-256 file hashing avoids duplicate I/O,
+                    converts CSVs to fast <code>.pkl</code> artifacts, and automatically downcasts low-cardinality
+                    string columns to Pandas <code>category</code> types on datasets exceeding 50,000 rows.</li>
+                <li><strong>Intelligent Merging &amp; Zero-Row Audit:</strong> Llama-3.3-70B proposes primary/foreign
+                    key join strategies and pauses for HITL approval. If a generated <code>pd.merge()</code> produces
+                    zero rows, the audit failsafe restores <code>.bak</code> backups and forces a rewrite using an
+                    <code>outer</code> join.
                 </li>
+                <li><strong>Structured Cleaning with Pydantic Guardrails:</strong> A Profiler node detects hidden
+                    "fake nulls" (<code>-999</code>, <code>"N/A"</code>), currency strings, and date anomalies; the
+                    Strategist emits a strictly validated <code>CleaningPlan</code> JSON that bans destructive
+                    <code>dropna()</code> calls in favor of median/imputation strategies.
+                </li>
+                <li><strong>Zero-Copy DuckDB SQL &amp; Visualization:</strong> For analytical queries, Llama-3.1-8B
+                    routes to DuckDB executing SQL directly over in-memory Pandas DataFrames (avoiding brittle Pandas
+                    chains); chart requests execute Matplotlib/Seaborn scripts inside the isolated sandbox.</li>
             </ul>
 
-            <h3>Execution Safety</h3>
+
+            <!-- SELF-HEALING & EXECUTION SAFETY -->
+
+            <h3>Self-Healing Loop &amp; Execution Safety</h3>
 
             <p>
-                All LLM generated code is executed inside an isolated Docker sandbox. Strict timeout controls and file
-                system isolation prevent system level risks.
+                All LLM-generated Python code executes inside an isolated <code>DockerREPL</code> subprocess using
+                UUID-tagged temporary scripts with strict 60-second timeouts. When runtime errors or unexpected row
+                drops occur, <code>verify_cleaning_node</code> automatically rolls back to <code>.bak</code> snapshots,
+                truncates stack traces to 15 lines (<code>_truncate_error</code>) to prevent context bloat, and feeds
+                the error back to the Engineer node for up to 3 self-correction iterations before escalating to human
+                review.
             </p>
 
             <div class="project-image-center">
-                <img src="langgraph_graph.png" alt="LangGraph Graph">
+                <img src="langgraph_graph.png" alt="LangGraph Compiled Super-Graph">
             </div>
 
-            <h3>State Management</h3>
+
+            <!-- STATE MANAGEMENT -->
+
+            <h3>Async State Persistence &amp; Caching</h3>
 
             <p>
-                The system supports Human in the Loop workflows through PostgreSQL based checkpointing using
-                AsyncPostgresSaver. Nested graph states are recursively flattened to allow seamless resumption across
-                stateless HTTP calls.
+                Human-in-the-Loop workflows are persisted via LangGraph's <code>AsyncPostgresSaver</code> keyed by
+                <code>thread_id</code>, allowing pipelines to pause indefinitely for merge or cleaning approval and
+                resume cleanly across stateless FastAPI requests. A Redis exact-match cache intercepts repeated prompts
+                and self-correction retries at the LangChain layer to cut latency and token spend.
             </p>
 
-            <h3>Performance Metrics</h3>
 
-            <ul>
-                <li>Graph Execution p50 Latency: 2.478s</li>
-                <li>LLM Generation p50 Latency: 1.765s</li>
-                <li>Intent Routing p50 Latency: 0.473s</li>
-            </ul>
+            <!-- PERFORMANCE METRICS -->
+
+            <h3>Performance &amp; Latency Metrics</h3>
+
+            <p>
+                Distributed tracing via Langfuse across Groq LPU inference demonstrates low end-to-end latencies for a
+                multi-agent orchestration graph:
+            </p>
+
+            <div class="spec-table-wrap">
+                <table class="spec-table">
+                    <thead>
+                        <tr>
+                            <th>Component</th>
+                            <th>p50 Latency</th>
+                            <th>p90 Latency</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Overall Graph Execution (LangGraph)</strong></td>
+                            <td><code>2.478 s</code></td>
+                            <td><code>3.405 s</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>LLM Generation (ChatGroq)</strong></td>
+                            <td><code>1.765 s</code></td>
+                            <td><code>3.152 s</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Intent Routing (Llama-3.1-8B)</strong></td>
+                            <td><code>0.473 s</code></td>
+                            <td>&mdash;</td>
+                        </tr>
+                        <tr>
+                            <td><strong>SQL Query Generation (DuckDB)</strong></td>
+                            <td><code>1.375 s</code></td>
+                            <td>&mdash;</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Code Gen &amp; Sandbox Execution</strong></td>
+                            <td><code>3.099 s</code></td>
+                            <td>&mdash;</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
 
             <div class="project-image-center">
                 <img src="langfuse.png" alt="Langfuse Monitoring">
             </div>
+
+
+            <!-- FRONTEND -->
 
             <h3>Frontend Interface</h3>
 
@@ -110,10 +183,14 @@
                 <img src="frontend.png" alt="Frontend Preview">
             </div>
 
-            <h3>Tech Stack</h3>
+
+            <!-- TECH STACK -->
+
+            <h3>Technology Stack</h3>
 
             <p>
-                FastAPI, LangChain, LangGraph, Groq Llama 3 models, Pandas, DuckDB, Docker, PostgreSQL, Redis, Langfuse
+                FastAPI, LangChain, LangGraph, Groq (Llama-3.3-70B &amp; Llama-3.1-8B), Pydantic, Pandas, DuckDB,
+                Docker, PostgreSQL (<code>AsyncPostgresSaver</code>), Redis, Langfuse
             </p>
 
         </section>
@@ -125,6 +202,34 @@
     </div>
 
     <script src="../../script.js"></script>
+    <script type="module">
+        import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'base',
+            flowchart: {
+                curve: 'basis',
+                padding: 10,
+                nodeSpacing: 18,
+                rankSpacing: 24,
+                useMaxWidth: true,
+                htmlLabels: false
+            },
+            themeVariables: {
+                fontFamily: 'IBM Plex Sans, -apple-system, BlinkMacSystemFont, sans-serif',
+                fontSize: '14px',
+                primaryColor: '#fffdf7',
+                primaryTextColor: '#14110f',
+                primaryBorderColor: '#0f2e20',
+                lineColor: '#6f655a',
+                secondaryColor: '#f4eee2',
+                tertiaryColor: '#fbf7ef',
+                clusterBkg: '#f4eee2',
+                clusterBorder: '#b08a3a',
+                edgeLabelBackground: '#fbf7ef'
+            }
+        });
+    </script>
 </body>
 
 </html>

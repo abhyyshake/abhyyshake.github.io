@@ -3,15 +3,17 @@
 
 <head>
   <meta charset="UTF-8">
-  <title>KKBox Churn Platform — Abhishek Kapoor</title>
+  <title>Customer Churn Prediction using Machine Learning and MLOps — Abhishek Kapoor</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
   <meta name="description"
-    content="Production grade MLOps platform for churn prediction with automated pipelines and monitoring.">
+    content="End-to-end MLOps platform for real-time subscriber churn prediction on 100M+ rows using Dask, LightGBM, MLflow, DVC, FastAPI, Prometheus, Grafana, and Evidently AI.">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet">
   <link rel="stylesheet" href="../../style.css">
 </head>
 
@@ -37,9 +39,9 @@
 
       <div class="project-title-bar">
 
-        <h2>MLOps Platform for Real time Churn Prediction</h2>
+        <h2>Customer Churn Prediction using Machine Learning and MLOps</h2>
 
-        <a href="https://github.com/kapoor-abhi/kkbox_churn_prediction" target="_blank" rel="noopener"
+        <a href="https://github.com/abhyyshake/kkbox_churn_prediction" target="_blank" rel="noopener"
           class="github-btn">
           View on GitHub
         </a>
@@ -47,13 +49,13 @@
       </div>
 
       <p>
-        A production grade Machine Learning platform designed to predict user churn
-        for large scale music streaming data.
+        An end-to-end production MLOps platform predicting 30-day subscriber churn across nearly 1 million KKBox music
+        streaming users and 100M+ raw transaction and listening-log events.
       </p>
 
       <p>
-        The system emphasizes automation, reproducibility, and observability across
-        the entire ML lifecycle, moving beyond notebook based experimentation.
+        Designed around a Lakehouse storage layout, strict temporal leakage controls, zero training&ndash;serving skew,
+        automated CI/CD via GitHub Actions and Docker Hub, and continuous drift and latency observability.
       </p>
 
 
@@ -61,59 +63,106 @@
 
       <h3>System Architecture</h3>
 
-      <div class="project-image-center">
-        <img src="architectures.png" alt="System Architecture">
+      <div class="mermaid-card">
+        <pre class="mermaid">
+flowchart LR
+    RAW["MinIO Bronze&lt;br/&gt;100M+ Logs"] --> DASK["Dask + DVC&lt;br/&gt;Silver Parquet"]
+    DASK --> FE["Pandera + 36 Feats&lt;br/&gt;Cutoff 2017-02-28"]
+    FE --> TRAIN["5-Fold LightGBM&lt;br/&gt;MLflow Registry"]
+    TRAIN --> API["FastAPI + Docker&lt;br/&gt;Prometheus / Evidently"]
+        </pre>
+        <p class="mermaid-caption">Lakehouse-to-production MLOps pipeline with DVC versioning, zero-skew serving, and
+          drift monitoring</p>
       </div>
 
-      <p>
-        The platform follows a layered MLOps architecture consisting of
-        data ingestion, distributed feature engineering, unified training pipelines,
-        production inference services, and monitoring components.
-      </p>
-
       <ul>
-        <li>Lakehouse style data organization using MinIO and Parquet</li>
-        <li>Distributed ETL with Dask for large scale processing</li>
-        <li>Centralized metadata and experiment tracking</li>
-        <li>Containerized deployment for portability</li>
+        <li><strong>Lakehouse Storage &amp; Distributed ETL:</strong> Raw Bronze CSVs in S3-compatible MinIO are
+          streamed in chunks via <code>s3fs</code> and <code>Dask</code>, compressed into Silver Parquet tables, and
+          versioned with <code>DVC</code> without exceeding host memory.</li>
+        <li><strong>Strict Temporal Leakage Barricade:</strong> All behavioral features are snapshotted strictly at
+          <code>2017-02-28</code> to predict 30-day renewal survival for subscriptions expiring in March 2017 —
+          preventing future transactions or mid-month cancellations from leaking into training.
+        </li>
+        <li><strong>Schema &amp; Quality Gates:</strong> <code>Pandera</code> validates feature schemas prior to
+          training, while <code>Pytest</code> and <code>Flake8</code> guard feature math (including division-by-zero
+          edge cases) and API health in CI.</li>
       </ul>
 
 
-      <!-- DATA PIPELINE -->
+      <!-- DOMAIN INSIGHTS & FEATURE ENGINEERING -->
 
-      <h3>Data Pipeline</h3>
+      <h3>Behavioral Insights &amp; Feature Engineering</h3>
 
       <p>
-        The data pipeline is designed to handle high volume user activity logs
-        while maintaining reproducibility and memory efficiency.
+        Distilling 100M+ user activity and billing events into 36 aggregated Gold features uncovered several
+        non-intuitive churn drivers that directly shaped feature design:
       </p>
 
+      <div class="spec-table-wrap">
+        <table class="spec-table">
+          <thead>
+            <tr>
+              <th>Discovery</th>
+              <th>Observed Signal</th>
+              <th>Modeling Takeaway</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Promotional Sensitivity</strong></td>
+              <td><code>8.95%</code> (0 promos) &rarr; <code>88.47%</code> (1&ndash;2) &rarr; <code>100%</code> (&gt;2
+                promos)</td>
+              <td>Engineered <code>promo_ratio</code> to flag discount-dependent accounts</td>
+            </tr>
+            <tr>
+              <td><strong>Ghost User Paradox</strong></td>
+              <td><code>8.06%</code> dormant churn vs. <code>17.81%</code> active churn</td>
+              <td>Tracked engagement volatility via <code>recent_activity_ratio</code> (30d vs. prior 30d)</td>
+            </tr>
+            <tr>
+              <td><strong>Cancel vs. True Churn</strong></td>
+              <td><code>is_cancel</code> often reflects plan switches, not exit</td>
+              <td>Captured historical billing volatility through <code>cancel_rate</code></td>
+            </tr>
+            <tr>
+              <td><strong>Auto-Renew Trap</strong></td>
+              <td><code>8.53%</code> manual vs. <code>13.72%</code> auto-renew churn</td>
+              <td>Combined renewal flags with RFM vectors and <code>completion_rate</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
       <ul>
-        <li>Chunked ingestion from object storage</li>
-        <li>Distributed aggregation into user level features</li>
-        <li>Versioned Silver and Gold datasets using DVC</li>
-        <li>Schema validation before training</li>
+        <li><strong>Domain-Aware Cleaning:</strong> Invalid ages (<code>&le; 0</code> or <code>&gt; 100</code>) are
+          imputed using training-split median (<code>28.0</code>); daily listening time is clipped at
+          <code>86,400 s</code> to suppress bot/shared-account anomalies; missing recency defaults to <code>-1</code>
+          for clean LightGBM tree routing.
+        </li>
+        <li><strong>Segmentation &amp; Anomaly Workbench:</strong> An accompanying Streamlit workbench combines RFM
+          segmentation (Champions, Lost, Discount Sensitive), PCA projections, KMeans clustering, and DBSCAN anomaly
+          detection.</li>
       </ul>
 
 
       <!-- TRAINING -->
 
-      <h3>Training and Feature Consistency</h3>
+      <h3>Zero-Skew Training Pipeline</h3>
 
       <p>
-        To prevent training serving skew, all feature transformations are encapsulated
-        inside Scikit learn pipelines and serialized with the trained model.
-      </p>
-
-      <p>
-        This ensures that the inference service always applies identical preprocessing
-        logic as the training environment.
+        To eliminate training&ndash;serving skew, all custom feature transformations, scaling, and the LightGBM
+        classifier are encapsulated inside a single serialized Scikit-learn <code>Pipeline</code> — ensuring the
+        FastAPI service executes the exact same preprocessing code path as training.
       </p>
 
       <ul>
-        <li>Unified preprocessing and modeling pipeline</li>
-        <li>Zero duplication of feature logic</li>
-        <li>Deterministic model reproduction</li>
+        <li><strong>Model &amp; Validation:</strong> 5-fold cross-validated LightGBM (<code>objective="binary"</code>,
+          <code>metric="auc"</code>, <code>n_estimators=1000</code>, <code>learning_rate=0.05</code>,
+          <code>num_leaves=31</code>, <code>subsample=0.8</code>, <code>colsample_bytree=0.8</code>, L1/L2
+          regularization <code>0.1</code>).
+        </li>
+        <li><strong>Full Lineage:</strong> Every trained artifact links its Git commit hash, DVC dataset hash, and
+          MLflow run ID for deterministic reproduction.</li>
       </ul>
 
 
@@ -126,54 +175,48 @@
       </div>
 
       <p>
-        The trained model is deployed as a FastAPI service running inside
-        Docker containers.
+        The serialized pipeline is served behind a Pydantic-validated FastAPI REST service packaged in Docker and
+        published automatically to Docker Hub via GitHub Actions.
       </p>
 
       <ul>
-        <li>REST based real time inference</li>
-        <li>Containerized execution environment</li>
-        <li>Config driven deployment</li>
+        <li>Real-time low-latency churn scoring via FastAPI and Uvicorn</li>
+        <li>Containerized multi-service orchestration with Docker Compose</li>
+        <li>Config-driven YAML hyperparameters and automated CI/CD image builds</li>
       </ul>
 
 
       <!-- TRACKING -->
 
-      <h3>Experiment Tracking</h3>
+      <h3>Experiment Tracking &amp; Model Registry</h3>
 
       <div class="project-image-center">
         <img src="mlflow.png" alt="MLflow Tracking">
       </div>
 
       <p>
-        MLflow is used for experiment tracking and model registry,
-        providing full traceability across code, data, and models.
+        MLflow backed by PostgreSQL and MinIO tracks per-fold AUC metrics, hyperparameters, and versioned model
+        pipelines across every experiment run.
       </p>
-
-      <ul>
-        <li>Centralized metrics and artifacts</li>
-        <li>Model version management</li>
-        <li>Reproducible experiment history</li>
-      </ul>
 
 
       <!-- MONITORING -->
 
-      <h3>Monitoring and Observability</h3>
+      <h3>Monitoring &amp; Drift Observability</h3>
 
       <div class="project-image-center">
         <img src="grafana.png" alt="Grafana Dashboard">
       </div>
 
       <p>
-        The system is continuously monitored using Prometheus,
-        Grafana, and Evidently AI.
+        Production serving health and input distributions are continuously monitored using Prometheus, Grafana, and
+        Evidently AI:
       </p>
 
       <ul>
-        <li>API latency and throughput tracking</li>
-        <li>Infrastructure health monitoring</li>
-        <li>Data drift detection</li>
+        <li>API request throughput, error rates, and p95 latency scraped by Prometheus</li>
+        <li>Real-time operational dashboards in Grafana</li>
+        <li>Automated statistical data drift detection via Evidently AI</li>
       </ul>
 
 
@@ -182,8 +225,8 @@
       <h3>Technology Stack</h3>
 
       <p>
-        Python, Dask, LightGBM, Scikit learn, MLflow, DVC,
-        FastAPI, Docker, PostgreSQL, Prometheus, Grafana, Evidently AI
+        Python, Dask, PyArrow, LightGBM, Scikit-learn Pipelines, Pandera, MLflow, DVC, MinIO, PostgreSQL, FastAPI,
+        Docker, GitHub Actions, Prometheus, Grafana, Evidently AI, Streamlit, Pytest
       </p>
 
     </section>
@@ -195,6 +238,34 @@
   </div>
 
   <script src="../../script.js"></script>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'base',
+      flowchart: {
+        curve: 'basis',
+        padding: 10,
+        nodeSpacing: 18,
+        rankSpacing: 24,
+        useMaxWidth: true,
+        htmlLabels: false
+      },
+      themeVariables: {
+        fontFamily: 'IBM Plex Sans, -apple-system, BlinkMacSystemFont, sans-serif',
+        fontSize: '14px',
+        primaryColor: '#fffdf7',
+        primaryTextColor: '#14110f',
+        primaryBorderColor: '#0f2e20',
+        lineColor: '#6f655a',
+        secondaryColor: '#f4eee2',
+        tertiaryColor: '#fbf7ef',
+        clusterBkg: '#f4eee2',
+        clusterBorder: '#b08a3a',
+        edgeLabelBackground: '#fbf7ef'
+      }
+    });
+  </script>
 </body>
 
 </html>

@@ -6,10 +6,12 @@
     <title>OpenMultiRAG — Abhishek Kapoor</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description"
-        content="OpenMultiRAG: Advanced Realtime RAG System handling multiple documents, complex workflows, and multimodal parsing.">
+        content="OpenMultiRAG: Production-grade realtime multimodal RAG system with hybrid dense+BM25 retrieval, Cohere reranking, intent-scoped semantic caching, and RAGAS evaluation.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+        rel="stylesheet">
     <link rel="stylesheet" href="../../style.css">
 </head>
 
@@ -31,9 +33,9 @@
 
             <div class="project-title-bar">
 
-                <h2>OpenMultiRAG</h2>
+                <h2>OpenMultiRAG : Realtime Multimodal RAG</h2>
 
-                <a href="https://github.com/kapoor-abhi/open-realtime-rag" target="_blank" rel="noopener"
+                <a href="https://github.com/abhyyshake/open-realtime-rag" target="_blank" rel="noopener"
                     class="github-btn">
                     View on GitHub
                 </a>
@@ -41,67 +43,138 @@
             </div>
 
             <p>
-                OpenMultiRAG is an industry-grade, realtime Retrieval-Augmented Generation (RAG) system built to handle
-                multiple documents, complex conversational workflows, multimodal parsing (text + images), strict
-                citation tracking, and intelligent caching.
+                OpenMultiRAG is a production-grade, realtime Retrieval-Augmented Generation (RAG) platform engineered to
+                ingest complex multi-document PDFs — parsing text, structured tables, and embedded images — and answer
+                cross-document queries with sub-second retrieval and strict source-grounded citations.
             </p>
 
             <p>
-                The platform is designed using a robust microservices architecture encapsulated in Docker, ensuring
-                seamless and resilient user experiences.
+                Built around a retrieval-first philosophy and fully containerized with Docker Compose, the system
+                decouples heavy multimodal ingestion from low-latency conversational inference while enforcing PII
+                redaction, prompt-injection guardrails, and end-to-end Langfuse telemetry.
             </p>
 
-            <h3>System Architecture</h3>
 
-            <div class="project-image-center">
-                <img src="architecture.png" alt="High-Level Architecture Diagram">
+            <!-- QUERY & RETRIEVAL ARCHITECTURE -->
+
+            <h3>Query Orchestration &amp; Hybrid Retrieval Architecture</h3>
+
+            <p>
+                Conversational queries run through a deterministic LangGraph state machine backed by PostgreSQL
+                checkpointing. Crucially, <strong>intent resolution runs before semantic cache lookup</strong> so cache
+                entries are scoped by resolved <code>file_hash</code> and page targets — eliminating cross-document
+                cache collisions (e.g., asking about "page 5" across two different PDFs).
+            </p>
+
+            <div class="mermaid-card">
+                <pre class="mermaid">
+flowchart LR
+    Q["Query + History"] --> INT["Rewrite &amp; Intent&lt;br/&gt;file_hash + page"]
+    INT --> CACHE{"Qdrant Cache"}
+    CACHE -- "Miss" --> RET["Qdrant + BM25&lt;br/&gt;RRF + Rerank"]
+    RET --> GEN["Groq LLM Gen&lt;br/&gt;+ Citations"]
+    CACHE -- "Hit &lt;300ms" --> GEN
+                </pre>
+                <p class="mermaid-caption">LangGraph query flow with intent-scoped semantic caching, hybrid dense+sparse retrieval, and reranking</p>
             </div>
 
-            <p>
-                The project consists of several interconnected components running asynchronously:
-            </p>
-
             <ul>
-                <li><strong>Frontend Interface (Streamlit):</strong> Provides a conversational UI for dynamic document
-                    uploads, real-time polling, and stateful chat, supporting queries across multiple active documents
-                    with citations.</li>
-                <li><strong>API Layer (FastAPI):</strong> The central router managing HTTP requests, tracking state via
-                    PostgreSQL, and delegating extraction to background workers.</li>
-                <li><strong>Background Worker (RQ + Redis):</strong> Offloads PDF extraction and vector embeddings
-                    asynchronously, utilizing PyMuPDF for concurrent parsing of text and images.</li>
-                <li><strong>Multi-Agent Conversational Workflow (LangGraph):</strong> The core intelligence handling
-                    Query Rewrite, Semantic Cache Checks, Intent Analysis, Retrieval, and Generation via Groq LLMs.</li>
+                <li><strong>Hybrid Dense + Sparse Retrieval:</strong> Combines Cohere Multilingual v3 dense embeddings
+                    in Qdrant with sparse BM25 keyword search in parallel, fusing candidate lists via Reciprocal Rank
+                    Fusion (RRF) and refining precision with Cohere Rerank.</li>
+                <li><strong>Intent-Scoped Semantic Caching:</strong> Stores vector-indexed query answers in Qdrant with
+                    strict similarity thresholds and document-scope filters, serving repeated semantic queries in under
+                    300 ms without leaking context across files.</li>
+                <li><strong>Drift-Free Query Rewriting:</strong> Restricts rewrite context to user-only messages so
+                    prior model verbosity never pollutes follow-up search queries.</li>
+                <li><strong>Guardrails &amp; Citation Verification:</strong> Applies multistage input validation, PII
+                    redaction, prompt-injection detection, and citation cross-validation mapping every claim back to
+                    exact file names, page numbers, and stored figures.</li>
             </ul>
 
-            <h3>Key Features</h3>
+
+            <!-- ASYNC MULTIMODAL INGESTION -->
+
+            <h3>Asynchronous Multimodal Ingestion Pipeline</h3>
 
             <p>
-                <strong>Robust Memory &amp; Session State:</strong> Leverages LangGraph's AsyncPostgresSaver integrated
-                tightly with PostgreSQL for persistent thread-level memory, allowing seamless context restoration.
+                Heavy PDF processing is offloaded from FastAPI to Redis Queue (RQ) background workers so the Streamlit
+                UI remains non-blocking, streaming live ingestion progress over Redis Pub/Sub Server-Sent Events (SSE).
             </p>
 
+            <div class="mermaid-card">
+                <pre class="mermaid">
+flowchart LR
+    UP["POST /upload&lt;br/&gt;SHA-256"] --> RQ["Redis RQ&lt;br/&gt;+ SSE"]
+    RQ --> PARSE["PyMuPDF, Tables&lt;br/&gt;+ Groq Vision"]
+    PARSE --> DELTA["Chunk-Hash&lt;br/&gt;Delta Sync"]
+    DELTA --> STORE["Qdrant, BM25&lt;br/&gt;MinIO, Postgres"]
+                </pre>
+                <p class="mermaid-caption">Non-blocking multimodal PDF ingestion with incremental chunk-hash delta synchronization</p>
+            </div>
+
+            <ul>
+                <li><strong>Type-Specific Parsing:</strong> Uses <code>PyMuPDF</code> for layout-aware text extraction,
+                    heuristic-filtered <code>pdfplumber</code> for clean tables, and Groq Vision models to caption
+                    embedded figures (stored persistently in MinIO object storage).</li>
+                <li><strong>Incremental Delta Indexing:</strong> SHA-256 document fingerprinting and per-chunk hashing
+                    compute exact Insert/Update/Delete deltas against Qdrant so unchanged content is never re-embedded.</li>
+                <li><strong>Persistent Thread State:</strong> Integrates LangGraph's <code>AsyncPostgresSaver</code>
+                    with PostgreSQL for durable multi-turn session restoration.</li>
+            </ul>
+
+
+            <!-- EVALUATION & PERFORMANCE -->
+
+            <h3>RAGAS Evaluation &amp; Measured Performance</h3>
+
             <p>
-                <strong>Smart Semantic Caching:</strong> Uses Redis as a highly efficient semantic cache layer.
-                Identical document scope queries hit the cache, natively bypassing LLM generation to reduce latency and
-                costs.
+                Retrieval and generation quality are audited programmatically against <code>golden_dataset.json</code>
+                using the <strong>RAGAS</strong> framework across four core dimensions: <strong>Faithfulness</strong>
+                (hallucination rate), <strong>Answer Relevancy</strong>, <strong>Context Precision</strong>, and
+                <strong>Context Recall</strong>.
             </p>
 
-            <p>
-                <strong>Asynchronous Multimodal Pipeline:</strong> Connects a ThreadPoolExecutor for concurrent layout
-                parsing. Vision LLMs (Llama-3.2-Vision/Scout) caption embedded images, which are embedded as contextual
-                text while raw images are stored safely in CloudFlare R2.
-            </p>
+            <div class="spec-table-wrap">
+                <table class="spec-table">
+                    <thead>
+                        <tr>
+                            <th>Metric</th>
+                            <th>Measured Value</th>
+                            <th>Context</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Average Response Latency</strong></td>
+                            <td><code>~770 ms</code></td>
+                            <td>End-to-end hybrid retrieval + Groq generation</td>
+                        </tr>
+                        <tr>
+                            <td><strong>P95 Latency</strong></td>
+                            <td><code>&lt; 1.2 s</code></td>
+                            <td>Full multi-document pipeline under load</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Semantic Cache Hit</strong></td>
+                            <td><code>&lt; 300 ms</code></td>
+                            <td>Intent-scoped Qdrant vector cache bypass</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Observability</strong></td>
+                            <td>Langfuse Traces</td>
+                            <td>Explicit flush boundaries across API and RQ workers</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+
+            <h3>Technology Stack</h3>
 
             <p>
-                <strong>Bulletproof Source Tracking:</strong> A custom citation engine explicitly maps contextual chunks
-                to output, rendering exact File and Page Numbers along with relevant images on the frontend.
-            </p>
-
-            <h3>Tech Stack</h3>
-
-            <p>
-                FastAPI, Streamlit, LangGraph, Groq (Llama-3.3-70b, Llama-3.1-8b, Llama-Vision), Qdrant, PostgreSQL,
-                Redis, Langfuse, Docker
+                FastAPI, Streamlit, LangGraph, LangChain, Groq (Llama &amp; Vision), Cohere (Multilingual v3 Embeddings
+                &amp; Rerank), BM25, Qdrant, PostgreSQL, Redis / RQ, MinIO, RAGAS, Langfuse, Docker Compose
             </p>
 
         </section>
@@ -113,6 +186,34 @@
     </div>
 
     <script src="../../script.js"></script>
+    <script type="module">
+        import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'base',
+            flowchart: {
+                curve: 'basis',
+                padding: 10,
+                nodeSpacing: 18,
+                rankSpacing: 24,
+                useMaxWidth: true,
+                htmlLabels: false
+            },
+            themeVariables: {
+                fontFamily: 'IBM Plex Sans, -apple-system, BlinkMacSystemFont, sans-serif',
+                fontSize: '14px',
+                primaryColor: '#fffdf7',
+                primaryTextColor: '#14110f',
+                primaryBorderColor: '#0f2e20',
+                lineColor: '#6f655a',
+                secondaryColor: '#f4eee2',
+                tertiaryColor: '#fbf7ef',
+                clusterBkg: '#f4eee2',
+                clusterBorder: '#b08a3a',
+                edgeLabelBackground: '#fbf7ef'
+            }
+        });
+    </script>
 </body>
 
 </html>

@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>NanoMind — Small Language Model</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="description"
+        content="NanoMind: A 25M parameter decoder-only transformer language model trained from scratch on a single Kaggle Tesla P100 GPU.">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="../../style.css">
+</head>
+
+<body>
+
+    <div class="wrapper">
+
+        <header class="navbar">
+
+            <div class="logo">Abhishek Kapoor</div>
+
+            <nav>
+                <a href="../../index.html">Home</a>
+                <a href="../../about.html">About</a>
+                <a href="../../index.html#blog">Blog</a>
+                <a href="../../contact.html">Contact</a>
+            </nav>
+
+        </header>
+
+
+        <section class="section">
+
+            <div class="project-title-bar">
+
+                <h2>NanoMind : Small Language Model from Scratch</h2>
+
+                <a href="https://github.com/abhyyshake/nanomind" target="_blank" rel="noopener" class="github-btn">
+                    View on GitHub
+                </a>
+
+            </div>
+
+            <p>
+                NanoMind is a 25.6M parameter decoder-only transformer language model built and trained completely from
+                scratch — no pretrained weights, no transfer learning from GPT or LLaMA, and no high-level training
+                wrappers.
+            </p>
+
+            <p>
+                The objective was to push modern LLM architecture and systems engineering onto commodity hardware (a
+                single 16 GB Kaggle Tesla P100 GPU), covering the entire lifecycle end to end: custom Byte-Level BPE
+                tokenization, large-scale autoregressive pretraining, assistant-masked supervised fine-tuning (SFT), and
+                multi-turn conversational inference.
+            </p>
+
+
+            <!-- MODEL ARCHITECTURE -->
+
+            <h3>Model Architecture</h3>
+
+            <p>
+                Rather than using a legacy GPT-2 layout, NanoMind adopts the modern LLaMA-style decoder block so every
+                parameter counts at the 25M scale: pre-norm <code>RMSNorm</code>, Rotary Position Embeddings
+                (<code>RoPE</code>), gated <code>SwiGLU</code> feed-forward layers, bias-free linear projections, and
+                input-output weight tying.
+            </p>
+
+            <div class="mermaid-card">
+                <pre class="mermaid">
+flowchart LR
+    IN["Tokens&lt;br/&gt;T &le; 512"] --> EMB["Token Emb&lt;br/&gt;16K &times; 384"]
+    EMB --> ATTN
+
+    subgraph BLOCKS["11 &times; Pre-Norm Block"]
+        ATTN["RMSNorm &rarr; MHA (6&times;64d)&lt;br/&gt;+ RoPE + Residual"] --> FFN["RMSNorm &rarr; SwiGLU&lt;br/&gt;384&rarr;1024&rarr;384 + Resid"]
+    end
+
+    FFN --> HEAD["Final RMSNorm &rarr;&lt;br/&gt;Tied LM Head (16K)"]
+    EMB -. "tied (~6.14M)" .-> HEAD
+                </pre>
+                <p class="mermaid-caption">NanoMind decoder-only architecture (11 layers, 6 heads, d_model = 384, 19.47M unique / 25.62M effective params)</p>
+            </div>
+
+            <ul>
+                <li><strong>Pre-Norm RMSNorm:</strong> Normalizes activations in <code>float32</code> without mean
+                    subtraction before casting back to <code>float16</code>, improving numerical stability under mixed
+                    precision while reducing normalization overhead.</li>
+                <li><strong>Rotary Position Embeddings (RoPE):</strong> Precomputes sinusoidal frequencies
+                    (<code>&theta; = 10000</code>) as non-persistent buffers and rotates Query and Key pairs in FP32,
+                    capturing relative token distances better than learned absolute embeddings.</li>
+                <li><strong>SwiGLU Feed-Forward Network:</strong> Uses gated <code>SiLU(w1(x)) * w3(x)</code>
+                    projections with hidden width <code>1024</code> (<code>2/3 &times; 4 &times; 384</code>, aligned to
+                    a multiple of 256 for GPU efficiency) and zero biases.</li>
+                <li><strong>Weight Tying &amp; Scaled Residual Init:</strong> Shares weights between
+                    <code>tok_emb</code> and <code>lm_head</code> (saving ~6.14M parameters), and scales residual output
+                    projections (<code>o_proj</code>, <code>w2</code>) by <code>0.02 / &radic;(2 &times; n_layer)</code>
+                    to prevent residual stream variance growth across 11 layers.</li>
+                <li><strong>Hardware-Adaptive Attention:</strong> Automatically dispatches to PyTorch's
+                    <code>scaled_dot_product_attention</code> (Flash Attention) on <code>sm_70+</code> GPUs and falls
+                    back cleanly to a manual causal mask + FP32 softmax path on Pascal (<code>sm_60</code>) GPUs.</li>
+            </ul>
+
+            <div class="spec-table-wrap">
+                <table class="spec-table">
+                    <thead>
+                        <tr>
+                            <th>Hyperparameter</th>
+                            <th>Value</th>
+                            <th>Notes</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Layers / Heads / Dim</strong></td>
+                            <td><code>11 / 6 / 384</code></td>
+                            <td>Head dimension <code>64</code> (<code>384 / 6</code>)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>SwiGLU Hidden Dim</strong></td>
+                            <td><code>1,024</code></td>
+                            <td>Aligned to multiple of 256, bias-free</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Context Window</strong></td>
+                            <td><code>512</code> tokens</td>
+                            <td>RoPE buffers precomputed up to 512</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Vocabulary Size</strong></td>
+                            <td><code>16,000</code></td>
+                            <td>Custom Byte-Level BPE with 7 special tokens</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Parameters</strong></td>
+                            <td><code>19.47M</code> unique / <code>25.62M</code> effective</td>
+                            <td>6.14M embedding weights tied with <code>lm_head</code></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+
+            <!-- END-TO-END PIPELINE -->
+
+            <h3>End-to-End Training Pipeline</h3>
+
+            <p>
+                Training an LLM from scratch inside Kaggle's ~13 GB CPU RAM and 16 GB VRAM envelope required careful
+                systems engineering at every stage — from streaming shard tokenization to zero-copy memory-mapped
+                pretraining and lazy byte-offset fine-tuning.
+            </p>
+
+            <div class="mermaid-card">
+                <pre class="mermaid">
+flowchart LR
+    D1["4 Corpora&lt;br/&gt;~655M tokens"] --> T1["16K BPE&lt;br/&gt;uint16 Memmap"]
+    T1 --> P1["Pretrain (P100)&lt;br/&gt;val 3.66, PPL 12.6"]
+    P1 --> F1["Lazy SFT (4K)&lt;br/&gt;Masked Loss ~1.78"]
+    D2["SFT Data (~253K)&lt;br/&gt;Hermes, Alpaca, ID"] --> F1
+    F1 --> I1["Chat Decode&lt;br/&gt;Top-k/p, 512 ctx"]
+                </pre>
+                <p class="mermaid-caption">Full pipeline from raw web/textbook corpora to interactive multi-turn conversational inference</p>
+            </div>
+
+
+            <!-- DATA & TOKENIZATION -->
+
+            <h3>Data Engineering &amp; Custom BPE Tokenizer</h3>
+
+            <p>
+                A custom 16,000-token Byte-Level BPE tokenizer was trained from scratch using HuggingFace
+                <code>tokenizers</code> (<code>min_frequency = 2</code>) over a representative slice of both pretraining
+                and instruction-tuning corpora. Seven control tokens were reserved for structured multi-turn formatting:
+                <code>&lt;pad&gt;</code>, <code>&lt;unk&gt;</code>, <code>&lt;bos&gt;</code>, <code>&lt;eos&gt;</code>,
+                <code>&lt;sys&gt;</code>, <code>&lt;user&gt;</code>, and <code>&lt;assistant&gt;</code>.
+            </p>
+
+            <p>
+                For pretraining, ~655M tokens were streamed from four complementary sources into temporary gzipped
+                shards, batch-tokenized in chunks of 512 documents with <code>&lt;bos&gt;...&lt;eos&gt;</code>
+                boundaries directly into flat <code>uint16</code> binary files (<code>train.bin</code> and
+                <code>val.bin</code>), and immediately cleaned up to stay well below Kaggle disk and RAM limits.
+            </p>
+
+            <div class="spec-table-wrap">
+                <table class="spec-table">
+                    <thead>
+                        <tr>
+                            <th>Stage</th>
+                            <th>Dataset</th>
+                            <th>Role</th>
+                            <th>Scale</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Pretraining</td>
+                            <td><strong>FineWeb-Edu</strong></td>
+                            <td>High-signal educational web text</td>
+                            <td>~350M tokens</td>
+                        </tr>
+                        <tr>
+                            <td>Pretraining</td>
+                            <td><strong>OpenWebText</strong></td>
+                            <td>Broad web &amp; conversational prose</td>
+                            <td>~150M tokens</td>
+                        </tr>
+                        <tr>
+                            <td>Pretraining</td>
+                            <td><strong>WikiText-103</strong></td>
+                            <td>Encyclopedic knowledge &amp; structure</td>
+                            <td>~100M tokens</td>
+                        </tr>
+                        <tr>
+                            <td>Pretraining</td>
+                            <td><strong>TinyTextbooks</strong></td>
+                            <td>Structured textbook explanations</td>
+                            <td>~55M tokens</td>
+                        </tr>
+                        <tr>
+                            <td>SFT</td>
+                            <td><strong>OpenHermes-2.5</strong></td>
+                            <td>Multi-turn GPT-4 grade conversations</td>
+                            <td>200,000 samples</td>
+                        </tr>
+                        <tr>
+                            <td>SFT</td>
+                            <td><strong>Alpaca-Cleaned</strong></td>
+                            <td>Clean single-turn instruction following</td>
+                            <td>52,000 samples</td>
+                        </tr>
+                        <tr>
+                            <td>SFT</td>
+                            <td><strong>Identity QA</strong></td>
+                            <td>Hand-crafted NanoMind persona pairs (30 &times; 50)</td>
+                            <td>1,500 samples</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+
+            <!-- PRETRAINING -->
+
+            <h3>Pretraining &amp; Hardware-Aware Optimization</h3>
+
+            <p>
+                Pretraining optimizes standard autoregressive cross-entropy loss on random 512-token windows sampled
+                directly from <code>np.memmap</code>, keeping host RAM under 2 GB throughout training. Because Kaggle's
+                Tesla P100 is Pascal (<code>sm_60</code>) and PyTorch 2.4+ dropped <code>sm_60</code> support, training
+                runs on PyTorch <code>2.3.1+cu121</code> with runtime compute-capability detection that automatically
+                gates <code>torch.compile()</code> and fused AdamW to <code>sm_70+</code> devices.
+            </p>
+
+            <ul>
+                <li><strong>Effective Batch &amp; Precision:</strong> Micro-batch <code>16</code> with <code>8&times;</code>
+                    gradient accumulation (<code>128</code> sequences = <code>65,536</code> tokens/step) using
+                    <code>float16</code> AMP and dynamic <code>GradScaler</code>.</li>
+                <li><strong>Selective Weight Decay:</strong> AdamW (<code>&beta; = (0.9, 0.95)</code>) applies
+                    <code>weight_decay = 0.1</code> exclusively to 2D+ weight matrices while exempting 1D
+                    <code>RMSNorm</code> parameters.</li>
+                <li><strong>LR Schedule &amp; Stability:</strong> 1,500-step linear warmup to <code>3e-4</code> followed
+                    by cosine decay to <code>3e-5</code>, with global gradient norm clipping at <code>1.0</code>.</li>
+                <li><strong>Pretraining Outcome:</strong> Reached validation loss <strong>3.6598</strong> and perplexity
+                    <strong>12.64</strong> at 10,000 steps (one-third of the planned 30,000-step budget due to single-GPU
+                    session limits).</li>
+            </ul>
+
+
+            <!-- SUPERVISED FINE-TUNING -->
+
+            <h3>Supervised Fine-Tuning with Assistant-Only Masked Loss</h3>
+
+            <p>
+                To turn the base next-token predictor into a conversational assistant without blowing up host RAM,
+                <code>3_finetune.py</code> implements a <code>LazyChatDataset</code> that indexes byte offsets of every
+                valid JSONL line once at startup and seeks/encodes conversations on demand.
+            </p>
+
+            <div class="code-block">&lt;bos&gt; &lt;sys&gt; {system_prompt} &lt;eos&gt; &lt;user&gt; {question} &lt;eos&gt; &lt;assistant&gt; {response} &lt;eos&gt;</div>
+
+            <p>
+                Crucially, target labels for all <code>&lt;bos&gt;</code>, <code>&lt;sys&gt;</code>,
+                <code>&lt;user&gt;</code>, and <code>&lt;assistant&gt;</code> prompt tokens are masked with
+                <code>-100</code> (<code>F.cross_entropy(..., ignore_index=-100)</code>). Gradients flow strictly
+                through the assistant's response tokens and terminating <code>&lt;eos&gt;</code>, preventing the model
+                from wasting capacity memorizing prompts.
+            </p>
+
+            <ul>
+                <li><strong>SFT Schedule:</strong> Effective batch size <code>64</code> (<code>8 &times; 8</code>
+                    accumulation), warmup + cosine decay from <code>1e-4</code> to <code>1e-5</code>, trained for 4,000
+                    steps (~97.3 minutes on P100).</li>
+                <li><strong>Convergence:</strong> Training loss dropped steadily to <strong>~1.72&ndash;1.78</strong> by
+                    step 4,000 with stable gradient norms (~1.26&ndash;1.45).</li>
+            </ul>
+
+            <div class="code-block">step 3900/4000 | loss 1.7766 | lr 1.01e-05 | grad 1.332 | 94.8min
+step 3950/4000 | loss 1.7235 | lr 1.00e-05 | grad 1.346 | 96.0min
+step 4000/4000 | loss 1.7822 | lr 1.00e-05 | grad 1.395 | 97.3min</div>
+
+
+            <!-- INFERENCE & RESULTS -->
+
+            <h3>Autoregressive Decoding &amp; Sample Outputs</h3>
+
+            <p>
+                Interactive multi-turn chat (<code>4_inference.py</code>) pairs autoregressive generation with combined
+                <strong>temperature scaling</strong> (<code>0.75</code>), <strong>top-k</strong> (<code>50</code>), and
+                <strong>top-p nucleus sampling</strong> (<code>0.92</code>), stopping cleanly on
+                <code>&lt;eos&gt;</code>. When multi-turn history approaches the 512-token limit, a sliding context
+                trimmer drops the oldest turns while preserving the system prompt and active user message.
+            </p>
+
+            <div class="code-block">Q: Who are you?
+A: I am NanoMind, a 25-million-parameter language model developed by Abhishek Kapoor.
+
+Q: Who created you?
+A: I was created by Abhishek Kapoor.</div>
+
+
+            <!-- LIMITATIONS & FUTURE WORK -->
+
+            <h3>Limitations &amp; Next Steps</h3>
+
+            <ul>
+                <li>Pretraining stopped at 10,000 / 30,000 planned steps due to Kaggle single-GPU session limits, leaving
+                    factual recall and deeper reasoning undertrained relative to model capacity.</li>
+                <li>Compact 16K vocabulary and 512-token context window trade off long-context reasoning for faster
+                    iteration on 16 GB VRAM.</li>
+                <li>No preference optimization (DPO / RLHF) yet — adding DPO and extending pretraining to the full
+                    30,000-step cosine schedule are the natural next milestones.</li>
+            </ul>
+
+
+            <!-- TECH STACK -->
+
+            <h3>Technology Stack</h3>
+
+            <p>
+                PyTorch (2.3.1+cu121), NumPy (<code>memmap</code>), HuggingFace Tokenizers (Byte-Level BPE), HuggingFace
+                Datasets, CUDA AMP (FP16), Kaggle Tesla P100
+            </p>
+
+        </section>
+
+        <footer>
+            © 2026 Abhishek Kapoor
+        </footer>
+
+    </div>
+
+    <script src="../../script.js"></script>
+    <script type="module">
+        import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'base',
+            flowchart: {
+                curve: 'basis',
+                padding: 10,
+                nodeSpacing: 18,
+                rankSpacing: 24,
+                useMaxWidth: true,
+                htmlLabels: false
+            },
+            themeVariables: {
+                fontFamily: 'IBM Plex Sans, -apple-system, BlinkMacSystemFont, sans-serif',
+                fontSize: '14px',
+                primaryColor: '#fffdf7',
+                primaryTextColor: '#14110f',
+                primaryBorderColor: '#0f2e20',
+                lineColor: '#6f655a',
+                secondaryColor: '#f4eee2',
+                tertiaryColor: '#fbf7ef',
+                clusterBkg: '#f4eee2',
+                clusterBorder: '#b08a3a',
+                edgeLabelBackground: '#fbf7ef'
+            }
+        });
+    </script>
+</body>
+
+</html>
