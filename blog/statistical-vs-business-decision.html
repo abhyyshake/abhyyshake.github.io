@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>The Best Statistical Decision May Not Be the Best Business Decision — Abhishek Kapoor</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Why higher F1 or ROC-AUC does not automatically mean better business outcomes, and how Bayesian Decision Theory separates the prediction layer from the business decision layer.">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="../style.css">
+</head>
+
+<body>
+
+    <div class="wrapper">
+
+        <header class="navbar">
+            <div class="logo">Abhishek Kapoor</div>
+            <nav>
+                <a href="../index.html">Home</a>
+                <a href="../about.html">About</a>
+                <a href="../index.html#blog">Blog</a>
+                <a href="../contact.html">Contact</a>
+            </nav>
+        </header>
+
+        <article class="section">
+
+            <div class="project-title-bar">
+                <h2>The Best Statistical Decision May Not Be the Best Business Decision</h2>
+                <span class="project-date">December 2026</span>
+            </div>
+
+            <p>
+                When building machine learning models, we often obsess over accuracy, precision, recall, F1 score, and
+                ROC-AUC. We compare architectures, tune hyperparameters, and celebrate whenever our validation metrics
+                tick upward.
+            </p>
+
+            <p>
+                But are we actually optimizing what matters to the business? A model with a higher F1 score can
+                generate lower profits. A model with an impressive ROC-AUC can still drive poor operational decisions.
+                Even a perfectly calibrated probability does not automatically tell us what action to take.
+            </p>
+
+            <p>
+                To understand why, we need to draw a clear line between <strong>statistical optimization</strong> and
+                <strong>business optimization</strong>.
+            </p>
+
+
+            <!-- SECTION 1 -->
+
+            <h3>1. Not All Mistakes Are Equally Expensive</h3>
+
+            <p>
+                Consider a fraud detection model. There are two ways it can get a prediction wrong:
+            </p>
+
+            <ul>
+                <li><strong>False positive:</strong> Blocking a legitimate transaction, which loses a sale and
+                    frustrates a real customer.</li>
+                <li><strong>False negative:</strong> Approving a fraudulent transaction, which leads to direct financial
+                    loss and chargeback fees.</li>
+            </ul>
+
+            <p>
+                Even within the same error type, the stakes are rarely uniform. Missing a fraudulent transaction worth
+                $10 is completely different from missing one worth $10,000. Traditional classification metrics treat
+                every mistake as an equal count, so they miss this asymmetry entirely.
+            </p>
+
+            <p>
+                Suppose we evaluate two models on the same 1,000 transactions, of which 100 are fraudulent:
+            </p>
+
+            <div class="spec-table-wrap">
+                <table class="spec-table">
+                    <thead>
+                        <tr>
+                            <th>Metric</th>
+                            <th>Model A</th>
+                            <th>Model B</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Fraud caught</strong></td>
+                            <td>90</td>
+                            <td>80</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Legitimate transactions blocked</strong></td>
+                            <td>20</td>
+                            <td>30</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Accuracy</strong></td>
+                            <td>97%</td>
+                            <td>95%</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Precision</strong></td>
+                            <td>81.8%</td>
+                            <td>72.7%</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Recall</strong></td>
+                            <td>90%</td>
+                            <td>80%</td>
+                        </tr>
+                        <tr>
+                            <td><strong>F1 score</strong></td>
+                            <td>85.7%</td>
+                            <td>76.2%</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Fraud losses prevented</strong></td>
+                            <td>$15,000</td>
+                            <td>$50,000</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Cost of false positives</strong></td>
+                            <td>$1,000</td>
+                            <td>$1,500</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Net financial benefit</strong></td>
+                            <td><strong>$14,000</strong></td>
+                            <td><strong>$48,500</strong></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <p>
+                Model A wins on every single statistical metric shown, yet Model B generates more than three times the
+                net financial benefit. Model B catches fewer total frauds, but the ones it catches are far more
+                expensive. The statistical metrics are not wrong; they simply do not encode the business objective.
+            </p>
+
+
+            <!-- SECTION 2 -->
+
+            <h3>2. The Problem With a Fixed Probability Threshold</h3>
+
+            <p>
+                Most classification models output probabilities, and the default habit is to turn those probabilities
+                into decisions using a fixed cutoff of 0.5: if fraud probability is above 50%, block the
+                transaction; otherwise, approve it.
+            </p>
+
+            <p>
+                Look at what happens with two concrete transactions:
+            </p>
+
+            <div class="spec-table-wrap">
+                <table class="spec-table">
+                    <thead>
+                        <tr>
+                            <th>Transaction</th>
+                            <th>Fraud Probability</th>
+                            <th>Transaction Value</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>A</strong></td>
+                            <td>60%</td>
+                            <td>$20</td>
+                        </tr>
+                        <tr>
+                            <td><strong>B</strong></td>
+                            <td>40%</td>
+                            <td>$10,000</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <p>
+                Under a fixed 0.5 threshold, we block Transaction A and approve Transaction B. Intuitively, that feels
+                backwards. The model tells us how <em>likely</em> fraud is, not how <em>expensive</em> fraud would be or
+                how much profit we give up by blocking a good customer.
+            </p>
+
+            <p>
+                A threshold of 0.5 is not a universal law. It is only optimal for minimizing raw classification error when
+                probabilities are calibrated and both types of mistakes carry identical costs. Real business problems
+                almost never meet that condition.
+            </p>
+
+
+            <!-- SECTION 3 -->
+
+            <h3>3. Introducing Bayesian Decision Theory</h3>
+
+            <p>
+                Bayesian Decision Theory gives us a clean mathematical framework for making decisions under uncertainty.
+                Its core principle is straightforward:
+            </p>
+
+            <blockquote>
+                Choose the action that maximizes expected utility, or equivalently, minimizes expected loss.
+            </blockquote>
+
+            <p>
+                Instead of asking whether a transaction is more likely to be fraudulent than legitimate, we ask whether
+                approving or blocking it produces greater expected business value.
+            </p>
+
+            <p>
+                Suppose our business has the following unit economics, where <em>V</em> is the transaction value:
+            </p>
+
+            <ul>
+                <li><strong>Profit margin on legitimate transactions:</strong> 25% (+0.25<em>V</em>)</li>
+                <li><strong>Loss on approved fraud:</strong> Cost of goods (0.75<em>V</em>) plus a $20 chargeback
+                    fee</li>
+                <li><strong>Customer dissatisfaction cost of blocking a legitimate order:</strong> $40</li>
+            </ul>
+
+            <p>
+                Putting this together gives a clear business payoff matrix:
+            </p>
+
+            <div class="spec-table-wrap">
+                <table class="spec-table">
+                    <thead>
+                        <tr>
+                            <th>Decision</th>
+                            <th>Actually Legitimate</th>
+                            <th>Actually Fraudulent</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Approve</strong></td>
+                            <td>+0.25<em>V</em></td>
+                            <td>&minus;(0.75<em>V</em> + 20)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Block</strong></td>
+                            <td>&minus;40</td>
+                            <td>0</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <p>
+                Notice what just happened: we translated classification outcomes directly into financial consequences.
+                The model still predicts fraud probability, but the action now depends on expected value.
+            </p>
+
+
+            <!-- SECTION 4 -->
+
+            <h3>4. Calculating Expected Business Value</h3>
+
+            <p>
+                Let <em>p</em> be the predicted probability of fraud, so 1 &minus; <em>p</em> is the probability
+                that the transaction is legitimate. The expected financial value of each action is:
+            </p>
+
+            <div class="formula-box">
+                EV(Approve) = (1 &minus; <em>p</em>) &times; 0.25<em>V</em> &minus; <em>p</em> &times; (0.75<em>V</em> + 20)<br>
+                EV(Block) = &minus;(1 &minus; <em>p</em>) &times; 40
+            </div>
+
+            <p>
+                We should block the transaction whenever EV(Block) &gt; EV(Approve). Let's apply this to
+                our two transactions:
+            </p>
+
+            <ul>
+                <li><strong>Transaction A ($20, 60% fraud probability):</strong> Approving gives
+                    0.40 &times; $5 &minus; 0.60 &times; $35 = &minus;$19, while blocking gives
+                    &minus;0.40 &times; $40 = &minus;$16. Blocking is better because it produces a smaller
+                    expected loss.</li>
+                <li><strong>Transaction B ($10,000, 40% fraud probability):</strong> Approving gives
+                    0.60 &times; $2,500 &minus; 0.40 &times; $7,520 = &minus;$1,508, while blocking gives
+                    &minus;0.60 &times; $40 = &minus;$24. Blocking is overwhelmingly the better business
+                    decision, even though the fraud probability is well below 50%.</li>
+            </ul>
+
+            <p>
+                By computing expected value, we have shifted from arbitrary probability cutoffs to economically rational
+                decisions.
+            </p>
+
+
+            <!-- SECTION 5 -->
+
+            <h3>5. Deriving the Optimal Dynamic Threshold</h3>
+
+            <p>
+                Rather than evaluating both expected values by hand for every transaction, we can solve for the exact
+                indifference point where approving and blocking have the same expected value:
+            </p>
+
+            <div class="formula-box">
+                (1 &minus; p) &times; 0.25V &minus; p &times; (0.75V + 20) = &minus;(1 &minus; p) &times; 40<br>
+                p &times; (V + 60) = 0.25V + 40<br>
+                <strong>Optimal Threshold (p*) = (0.25V + 40) / (V + 60)</strong>
+            </div>
+
+            <p>
+                The threshold is no longer a constant. It adapts automatically to the transaction value:
+            </p>
+
+            <div class="spec-table-wrap">
+                <table class="spec-table">
+                    <thead>
+                        <tr>
+                            <th>Transaction Value (V)</th>
+                            <th>Optimal Fraud Threshold (p*)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>$10</td>
+                            <td>60.71%</td>
+                        </tr>
+                        <tr>
+                            <td>$20</td>
+                            <td>56.25%</td>
+                        </tr>
+                        <tr>
+                            <td>$50</td>
+                            <td>47.73%</td>
+                        </tr>
+                        <tr>
+                            <td>$100</td>
+                            <td>40.63%</td>
+                        </tr>
+                        <tr>
+                            <td>$500</td>
+                            <td>29.46%</td>
+                        </tr>
+                        <tr>
+                            <td>$1,000</td>
+                            <td>27.36%</td>
+                        </tr>
+                        <tr>
+                            <td>$10,000</td>
+                            <td>25.25%</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <p>
+                A $10 order needs roughly a 61% fraud probability before blocking is worth the customer friction, while
+                a $10,000 order should be blocked once fraud risk crosses ~25%. This is called
+                <strong>instance-dependent thresholding</strong> (or dynamic thresholding). Notice that the model itself
+                did not change, its predicted probabilities did not change, and its ROC-AUC did not change. We simply
+                improved how predictions are converted into actions.
+            </p>
+
+
+            <!-- SECTION 6 -->
+
+            <h3>6. The General Bayesian Decision Threshold</h3>
+
+            <p>
+                The exact same logic applies to any binary classification problem. Let <em>C</em><sub>FP</sub> be the
+                cost of a false positive and <em>C</em><sub>FN</sub> be the cost of a false negative (assuming correct
+                predictions carry zero incremental loss):
+            </p>
+
+            <div class="formula-box">
+                Expected Loss (Predict Positive) = (1 &minus; <em>p</em>) &times; <em>C</em><sub>FP</sub><br>
+                Expected Loss (Predict Negative) = <em>p</em> &times; <em>C</em><sub>FN</sub><br>
+                <strong>Optimal Threshold (<em>p</em>*) = <em>C</em><sub>FP</sub> / (<em>C</em><sub>FP</sub> + <em>C</em><sub>FN</sub>)</strong>
+            </div>
+
+            <div class="spec-table-wrap">
+                <table class="spec-table">
+                    <thead>
+                        <tr>
+                            <th>False Positive Cost (C_FP)</th>
+                            <th>False Negative Cost (C_FN)</th>
+                            <th>Optimal Threshold (p*)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>$100</td>
+                            <td>$100</td>
+                            <td>50%</td>
+                        </tr>
+                        <tr>
+                            <td>$100</td>
+                            <td>$900</td>
+                            <td>10%</td>
+                        </tr>
+                        <tr>
+                            <td>$900</td>
+                            <td>$100</td>
+                            <td>90%</td>
+                        </tr>
+                        <tr>
+                            <td>$50</td>
+                            <td>$950</td>
+                            <td>5%</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <p>
+                When false negatives hurt more, the threshold drops. When false positives hurt more, the threshold
+                rises. In our fraud example, blocking a legitimate transaction costs both the lost margin
+                (0.25<em>V</em>) and the $40 customer friction, which is why the threshold varies per transaction.
+                There is no universally optimal threshold, only an optimal threshold relative to a specific objective,
+                calibrated probability, and cost structure.
+            </p>
+
+
+            <!-- SECTION 7 -->
+
+            <h3>7. Why Probability Calibration Matters</h3>
+
+            <p>
+                Expected-value decision-making relies on one critical assumption: the predicted probabilities have to
+                mean what they say. Consider two models scoring four transactions:
+            </p>
+
+            <div class="spec-table-wrap">
+                <table class="spec-table">
+                    <thead>
+                        <tr>
+                            <th>Transaction</th>
+                            <th>Model A</th>
+                            <th>Model B</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>T1</strong></td>
+                            <td>80%</td>
+                            <td>8%</td>
+                        </tr>
+                        <tr>
+                            <td><strong>T2</strong></td>
+                            <td>60%</td>
+                            <td>6%</td>
+                        </tr>
+                        <tr>
+                            <td><strong>T3</strong></td>
+                            <td>40%</td>
+                            <td>4%</td>
+                        </tr>
+                        <tr>
+                            <td><strong>T4</strong></td>
+                            <td>20%</td>
+                            <td>2%</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <p>
+                Both models rank the four transactions in the exact same order, so they achieve the exact same ROC-AUC.
+                Yet their probability estimates differ by a factor of ten. If Model A is well calibrated, Model B
+                severely underestimates real risk, and plugging Model B into our dynamic threshold formula will approve
+                transactions that should have been blocked.
+            </p>
+
+            <p>
+                This highlights three distinct layers of evaluation: <strong>ROC-AUC</strong> measures ranking quality,
+                <strong>calibration</strong> measures whether predicted probabilities match observed event frequencies,
+                and <strong>business value</strong> measures the real-world consequence of acting on those numbers. A
+                reliable production system needs all three.
+            </p>
+
+
+            <!-- SECTION 8 -->
+
+            <h3>8. Separating the Prediction Layer From the Decision Policy</h3>
+
+            <p>
+                Putting dynamic thresholding into production does not require changing the model architecture or
+                retraining whenever economics shift. At inference time, the model simply outputs a calibrated fraud
+                probability for each incoming transaction. A separate decision policy then reads the transaction value
+                alongside current business parameters (profit margin, chargeback fee, and customer friction cost),
+                computes the instance-specific threshold or expected value, and decides whether to approve or block.
+            </p>
+
+            <p>
+                Keeping these two layers decoupled is a major operational advantage. If profit margins tighten,
+                payment-gateway chargeback fees increase, or customer support costs change during a peak season, you can
+                update the business decision policy immediately without touching or retraining the underlying machine
+                learning model.
+            </p>
+
+
+            <!-- SECTION 9 -->
+
+            <h3>9. Business Optimization Is Not Just About Profit</h3>
+
+            <p>
+                Suppose dynamic thresholding increases net financial benefit by 20%, but also blocks noticeably more
+                legitimate customers. Should we ship it automatically? Not necessarily.
+            </p>
+
+            <p>
+                Real businesses operate under multiple competing objectives and hard guardrails. We often want to
+                maximize expected profit subject to operational constraints such as:
+            </p>
+
+            <ul>
+                <li>Keeping the false positive rate strictly below 0.1% so customer trust does not erode</li>
+                <li>Capping manual fraud reviews at 40 transactions per day to match analyst capacity</li>
+                <li>Maintaining end-to-end prediction and decision latency under 50 milliseconds</li>
+            </ul>
+
+            <p>
+                This is <strong>constrained optimization</strong>. Rather than maximizing a statistical metric, or even
+                raw profit in isolation, we maximize business value inside the boundaries that keep customer experience
+                and operations healthy.
+            </p>
+
+
+            <!-- SECTION 10 -->
+
+            <h3>10. The Same Principle Applies to Customer Churn</h3>
+
+            <p>
+                This gap between probability and business value shows up everywhere, not just in fraud. Consider two
+                enterprise customers at risk of churning:
+            </p>
+
+            <div class="spec-table-wrap">
+                <table class="spec-table">
+                    <thead>
+                        <tr>
+                            <th>Customer</th>
+                            <th>Churn Risk</th>
+                            <th>Risk After Intervention</th>
+                            <th>Contract Value</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>A</strong></td>
+                            <td>90%</td>
+                            <td>85%</td>
+                            <td>$100,000</td>
+                        </tr>
+                        <tr>
+                            <td><strong>B</strong></td>
+                            <td>70%</td>
+                            <td>20%</td>
+                            <td>$100,000</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <p>
+                A traditional churn model ranks Customer A first because 90% is higher than 70%. Now look at the
+                expected contract value actually saved by intervening:
+            </p>
+
+            <div class="formula-box">
+                Customer A Retained Value = (90% &minus; 85%) &times; $100,000 = $5,000<br>
+                Customer B Retained Value = (70% &minus; 20%) &times; $100,000 = $50,000
+            </div>
+
+            <p>
+                Assuming similar outreach costs and reliable causal estimates, Customer B represents ten times the
+                retention value. The highest-risk customer is often already lost; the most valuable customer to contact
+                is the one whose behavior your action can actually change. This is why <strong>uplift modeling</strong>
+                and <strong>causal inference</strong> matter so much in applied ML.
+            </p>
+
+
+            <!-- SECTION 11 -->
+
+            <h3>11. Rethinking the Machine Learning Architecture</h3>
+
+            <p>
+                When we put all of these ideas together, the architecture of an applied ML system shifts from a static
+                prediction script to a two-layer decision pipeline:
+            </p>
+
+            <div class="mermaid-card">
+                <pre class="mermaid">
+flowchart LR
+    D["Data"] --> M["ML Model"]
+    M --> P["Calibrated&lt;br/&gt;Probability"]
+    P --> E["Business Decision Engine&lt;br/&gt;(Costs + Constraints)"]
+    E --> A["Optimal Action&lt;br/&gt;&amp; Outcome"]
+                </pre>
+                <p class="mermaid-caption">Separating the statistical prediction layer from the business decision engine</p>
+            </div>
+
+            <p>
+                Each layer has one clear responsibility:
+            </p>
+
+            <ul>
+                <li><strong>The prediction model answers:</strong> <em>What is likely to happen?</em></li>
+                <li><strong>The decision engine answers:</strong> <em>Given that probability, the financial
+                    consequences, intervention impact, and operational constraints, what should we actually do?</em></li>
+            </ul>
+
+            <p>
+                Both layers should be evaluated together through historical backtesting and controlled production
+                experiments.
+            </p>
+
+
+            <!-- FINAL THOUGHTS -->
+
+            <h3>Final Thoughts</h3>
+
+            <p>
+                Statistical metrics remain indispensable. Accuracy, precision, recall, F1 score, and ROC-AUC help us
+                diagnose models and compare experiments. But they are not substitutes for business objectives.
+            </p>
+
+            <p>
+                A higher F1 score does not guarantee higher profit. A higher fraud probability is not always the biggest
+                financial threat. A higher churn probability is not always the best retention opportunity. And 0.5 is
+                rarely the right decision boundary.
+            </p>
+
+            <p>
+                The next time we design a machine learning system, it is worth asking five simple questions before
+                picking a metric:
+            </p>
+
+            <ul>
+                <li>What is the real cost of being wrong?</li>
+                <li>What is the real value of being right?</li>
+                <li>Does that cost vary across individual predictions?</li>
+                <li>Can our actions actually change the predicted outcome?</li>
+                <li>What operational constraints must our decisions respect?</li>
+            </ul>
+
+            <p>
+                Because the goal of applied machine learning is not simply to predict the future accurately. It is to
+                make better decisions about the future.
+            </p>
+
+        </article>
+
+        <footer>
+            © 2026 Abhishek Kapoor
+        </footer>
+
+    </div>
+
+    <script src="../script.js"></script>
+    <script type="module">
+        import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'base',
+            flowchart: {
+                curve: 'basis',
+                padding: 10,
+                nodeSpacing: 18,
+                rankSpacing: 24,
+                useMaxWidth: true,
+                htmlLabels: false
+            },
+            themeVariables: {
+                fontFamily: 'IBM Plex Sans, -apple-system, BlinkMacSystemFont, sans-serif',
+                fontSize: '14px',
+                primaryColor: '#fffdf7',
+                primaryTextColor: '#14110f',
+                primaryBorderColor: '#0f2e20',
+                lineColor: '#6f655a',
+                secondaryColor: '#f4eee2',
+                tertiaryColor: '#fbf7ef',
+                clusterBkg: '#f4eee2',
+                clusterBorder: '#b08a3a',
+                edgeLabelBackground: '#fbf7ef'
+            }
+        });
+    </script>
+</body>
+
+</html>
