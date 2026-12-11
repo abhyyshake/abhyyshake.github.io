@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
-    <title>The Best Statistical Decision May Not Be the Best Business Decision — Abhishek Kapoor</title>
+    <title>The Best Statistical Decision May Not Be the Best Business Decision | Abhishek Kapoor</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description"
         content="Why higher F1 or ROC-AUC does not automatically mean better business outcomes, and how Bayesian Decision Theory separates the prediction layer from the business decision layer.">
@@ -191,7 +191,8 @@
             </p>
 
             <p>
-                A threshold of 0.5 is not a universal law. It is only optimal for minimizing raw classification error when
+                A threshold of 0.5 is not a universal law. It is only optimal for minimizing raw classification error
+                when
                 probabilities are calibrated and both types of mistakes carry identical costs. Real business problems
                 almost never meet that condition.
             </p>
@@ -270,7 +271,8 @@
             </p>
 
             <div class="formula-box">
-                EV(Approve) = (1 &minus; <em>p</em>) &times; 0.25<em>V</em> &minus; <em>p</em> &times; (0.75<em>V</em> + 20)<br>
+                EV(Approve) = (1 &minus; <em>p</em>) &times; 0.25<em>V</em> &minus; <em>p</em> &times; (0.75<em>V</em> +
+                20)<br>
                 EV(Block) = &minus;(1 &minus; <em>p</em>) &times; 40
             </div>
 
@@ -378,7 +380,8 @@
             <div class="formula-box">
                 Expected Loss (Predict Positive) = (1 &minus; <em>p</em>) &times; <em>C</em><sub>FP</sub><br>
                 Expected Loss (Predict Negative) = <em>p</em> &times; <em>C</em><sub>FN</sub><br>
-                <strong>Optimal Threshold (<em>p</em>*) = <em>C</em><sub>FP</sub> / (<em>C</em><sub>FP</sub> + <em>C</em><sub>FN</sub>)</strong>
+                <strong>Optimal Threshold (<em>p</em>*) = <em>C</em><sub>FP</sub> / (<em>C</em><sub>FP</sub> +
+                    <em>C</em><sub>FN</sub>)</strong>
             </div>
 
             <div class="spec-table-wrap">
@@ -600,7 +603,8 @@ flowchart LR
     P --> E["Business Decision Engine&lt;br/&gt;(Costs + Constraints)"]
     E --> A["Optimal Action&lt;br/&gt;&amp; Outcome"]
                 </pre>
-                <p class="mermaid-caption">Separating the statistical prediction layer from the business decision engine</p>
+                <p class="mermaid-caption">Separating the statistical prediction layer from the business decision engine
+                </p>
             </div>
 
             <p>
@@ -610,7 +614,8 @@ flowchart LR
             <ul>
                 <li><strong>The prediction model answers:</strong> <em>What is likely to happen?</em></li>
                 <li><strong>The decision engine answers:</strong> <em>Given that probability, the financial
-                    consequences, intervention impact, and operational constraints, what should we actually do?</em></li>
+                        consequences, intervention impact, and operational constraints, what should we actually do?</em>
+                </li>
             </ul>
 
             <p>

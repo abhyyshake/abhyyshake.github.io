@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
-    <title>OpenMultiRAG — Abhishek Kapoor</title>
+    <title>OpenMultiRAG | Abhishek Kapoor</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description"
         content="OpenMultiRAG: Production-grade realtime multimodal RAG system with hybrid dense+BM25 retrieval, Cohere reranking, intent-scoped semantic caching, and RAGAS evaluation.">
@@ -44,7 +44,7 @@
 
             <p>
                 OpenMultiRAG is a production-grade, realtime Retrieval-Augmented Generation (RAG) platform engineered to
-                ingest complex multi-document PDFs — parsing text, structured tables, and embedded images — and answer
+                ingest complex multi-document PDFs (parsing text, structured tables, and embedded images) and answer
                 cross-document queries with sub-second retrieval and strict source-grounded citations.
             </p>
 
@@ -62,7 +62,7 @@
             <p>
                 Conversational queries run through a deterministic LangGraph state machine backed by PostgreSQL
                 checkpointing. Crucially, <strong>intent resolution runs before semantic cache lookup</strong> so cache
-                entries are scoped by resolved <code>file_hash</code> and page targets — eliminating cross-document
+                entries are scoped by resolved <code>file_hash</code> and page targets, eliminating cross-document
                 cache collisions (e.g., asking about "page 5" across two different PDFs).
             </p>
 

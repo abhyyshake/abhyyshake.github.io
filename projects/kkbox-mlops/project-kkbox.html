@@ -3,7 +3,7 @@
 
 <head>
   <meta charset="UTF-8">
-  <title>Customer Churn Prediction using Machine Learning and MLOps — Abhishek Kapoor</title>
+  <title>Customer Churn Prediction using Machine Learning and MLOps | Abhishek Kapoor</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
   <meta name="description"
@@ -54,7 +54,7 @@
       </p>
 
       <p>
-        Designed around a Lakehouse storage layout, strict temporal leakage controls, zero training&ndash;serving skew,
+        Designed around a Lakehouse storage layout, strict temporal leakage controls, zero training-serving skew,
         automated CI/CD via GitHub Actions and Docker Hub, and continuous drift and latency observability.
       </p>
 
@@ -80,7 +80,7 @@ flowchart LR
           streamed in chunks via <code>s3fs</code> and <code>Dask</code>, compressed into Silver Parquet tables, and
           versioned with <code>DVC</code> without exceeding host memory.</li>
         <li><strong>Strict Temporal Leakage Barricade:</strong> All behavioral features are snapshotted strictly at
-          <code>2017-02-28</code> to predict 30-day renewal survival for subscriptions expiring in March 2017 —
+          <code>2017-02-28</code> to predict 30-day renewal survival for subscriptions expiring in March 2017,
           preventing future transactions or mid-month cancellations from leaking into training.
         </li>
         <li><strong>Schema &amp; Quality Gates:</strong> <code>Pandera</code> validates feature schemas prior to
@@ -150,8 +150,8 @@ flowchart LR
       <h3>Zero-Skew Training Pipeline</h3>
 
       <p>
-        To eliminate training&ndash;serving skew, all custom feature transformations, scaling, and the LightGBM
-        classifier are encapsulated inside a single serialized Scikit-learn <code>Pipeline</code> — ensuring the
+        To eliminate training-serving skew, all custom feature transformations, scaling, and the LightGBM
+        classifier are encapsulated inside a single serialized Scikit-learn <code>Pipeline</code>, ensuring the
         FastAPI service executes the exact same preprocessing code path as training.
       </p>
 

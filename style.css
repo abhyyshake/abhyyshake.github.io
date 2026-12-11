@@ -26,9 +26,12 @@ html {
   --hairline: #e7dfd0;
   --hairline-2: #d9cfbe;
 
-  --accent: #0f2e20;      /* bottle green */
-  --accent-2: #6b1b1b;    /* oxblood (sparingly) */
-  --gold: #b08a3a;        /* antique gold */
+  --accent: #0f2e20;
+  /* bottle green */
+  --accent-2: #6b1b1b;
+  /* oxblood (sparingly) */
+  --gold: #b08a3a;
+  /* antique gold */
 
   --shadow: 0 22px 55px rgba(20, 17, 15, 0.08);
   --radius: 14px;
@@ -54,13 +57,11 @@ body {
   background-image:
     radial-gradient(1200px 760px at 12% 0%, rgba(15, 46, 32, 0.07), transparent 55%),
     radial-gradient(900px 660px at 92% 18%, rgba(176, 138, 58, 0.08), transparent 52%),
-    repeating-linear-gradient(
-      0deg,
+    repeating-linear-gradient(0deg,
       rgba(20, 17, 15, 0.03) 0px,
       rgba(20, 17, 15, 0.03) 1px,
       transparent 1px,
-      transparent 64px
-    );
+      transparent 64px);
   color: var(--ink-2);
   line-height: var(--line-base);
   font-size: var(--text-base);
@@ -170,7 +171,7 @@ nav a.is-active::after {
   margin-bottom: 24px;
 }
 
-.intro + .section {
+.intro+.section {
   margin-top: 32px;
 }
 
@@ -287,11 +288,11 @@ blockquote {
 }
 
 .section ul li::before {
-  content: "—";
+  content: "•";
   position: absolute;
-  left: 0;
+  left: 2px;
   color: var(--muted-2);
-  font-weight: 300;
+  font-weight: 400;
 }
 
 /* Links */
@@ -324,7 +325,7 @@ a:hover {
   border-color: var(--hairline-2);
 }
 
-.project-block > *:last-child {
+.project-block>*:last-child {
   margin-bottom: 0;
 }
 
@@ -375,7 +376,8 @@ a:hover {
   gap: 8px;
 }
 
-.project-tech span, .project-tech:not(div) {
+.project-tech span,
+.project-tech:not(div) {
   /* Fallback if .project-tech is still a 'p' on other pages */
   font-family: var(--font-mono);
   font-size: 11px;
@@ -602,7 +604,8 @@ p.project-tech {
   background: rgba(15, 46, 32, 0.07);
   border-color: rgba(15, 46, 32, 0.32);
   transform: translateY(-1px);
-  color: var(--ink); /* Keep it from turning accent-2 from global a:hover */
+  color: var(--ink);
+  /* Keep it from turning accent-2 from global a:hover */
 }
 
 /* Contact Page */
@@ -647,7 +650,7 @@ footer {
     grid-template-columns: 1fr;
     gap: 40px;
   }
-  
+
   .intro-left {
     margin: 0 auto;
   }
@@ -688,7 +691,7 @@ footer {
   footer {
     margin: 72px 0 34px;
   }
-  
+
   .project-title-bar {
     flex-direction: column;
     align-items: flex-start;
