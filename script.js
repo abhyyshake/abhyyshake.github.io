@@ -1,4 +1,4 @@
-document.addEventListener("DOMContentLoaded", () => {
+function initSite() {
   // Highlight current page in the navigation bar
   const normalizePath = (p) => {
     if (!p || p === "/") return "/index.html";
@@ -81,7 +81,13 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
   });
-});
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initSite);
+} else {
+  initSite();
+}
 
 function initNeuralCanvas(canvas) {
   const ctx = canvas.getContext("2d");
@@ -167,10 +173,12 @@ function initNeuralCanvas(canvas) {
 
   function resize() {
     const rect = canvas.getBoundingClientRect();
-    if (!rect.width || !rect.height) return;
+    const nextW = rect.width || (container ? container.clientWidth : 0) || 440;
+    const nextH = rect.height || 92;
+    if (!nextW || !nextH) return;
     dpr = Math.min(window.devicePixelRatio || 1, 2);
-    width = rect.width;
-    height = rect.height;
+    width = nextW;
+    height = nextH;
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(height * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -378,9 +386,12 @@ function initNeuralCanvas(canvas) {
 
   function loop(now) {
     if (!running) return;
+    if (!nodes.length) resize();
     const dt = lastTime ? Math.min((now - lastTime) / 1000, 0.05) : 0.016;
     lastTime = now;
-    renderFrame(now, dt);
+    if (nodes.length) {
+      renderFrame(now, dt);
+    }
     rafId = requestAnimationFrame(loop);
   }
 
@@ -441,12 +452,7 @@ function initNeuralCanvas(canvas) {
     else start();
   });
 
-  if (container && "contentVisibility" in document.documentElement.style) {
-    container.addEventListener("contentvisibilityautostatechange", (event) => {
-      if (event.skipped) stop();
-      else if (!document.hidden) start();
-    });
-  } else if ("IntersectionObserver" in window && container) {
+  if ("IntersectionObserver" in window && container) {
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
@@ -465,6 +471,8 @@ function initNeuralCanvas(canvas) {
   } else {
     window.addEventListener("resize", resize);
   }
+
+  window.addEventListener("load", resize);
 
   resize();
   if (!reducedMotion) {
