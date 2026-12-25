@@ -2,275 +2,271 @@
 <html lang="en">
 
 <head>
-    <meta charset="UTF-8">
-    <title>MiniCLIP | Vision Language Model</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MiniCLIP | Vision Language Model</title>
+  <meta name="description" content="MiniCLIP: From-scratch dual-encoder CLIP vision-language model trained on Flickr30k and optimized to 9.47 MB via ONNX Runtime Int8 quantization.">
 
-    <meta name="description"
-        content="MiniCLIP: From-scratch dual-encoder CLIP vision-language model trained on Flickr30k and optimized to 9.47 MB via ONNX Runtime Int8 quantization.">
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
-        rel="stylesheet">
-    <link rel="stylesheet" href="../../style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@1,6..72,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../style.css">
 </head>
 
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
 
-    <div class="wrapper">
+  <div class="page">
+    <header class="site-header">
+      <a href="../../index.html" class="site-name">Abhishek Kapoor</a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="../../index.html">Home</a>
+        <a href="../../about.html">About</a>
+        <a href="../../index.html#blog">Blog</a>
+        <a href="../../contact.html">Contact</a>
+      </nav>
+    </header>
 
-        <header class="navbar">
+    <main id="main" class="prose">
+      <a class="back-link" href="../../index.html">← All releases</a>
 
-            <div class="logo">Abhishek Kapoor</div>
+      <div class="article-header">
+        <h1 class="page-title">MiniCLIP : Vision-Language Contrastive Model</h1>
+        <div class="article-meta">
+          <span class="article-meta-date">March 2025</span>
+          <a href="https://github.com/abhyyshake/Nano_Clip" target="_blank" rel="noopener" class="source-link">
+            View on GitHub <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </div>
 
-            <nav>
-                <a href="../../index.html">Home</a>
-                <a href="../../about.html">About</a>
-                <a href="../../index.html#blog">Blog</a>
-                <a href="../../contact.html">Contact</a>
-            </nav>
+      <p>
+        MiniCLIP (NanoCLIP) is a from-scratch PyTorch implementation of OpenAI's Contrastive
+        Language-Image Pre-training (CLIP) architecture, engineered specifically as a compact,
+        edge-deployable vision-language model.
+      </p>
 
-        </header>
+      <p>
+        Rather than predicting fixed class labels, MiniCLIP aligns images and natural-language
+        captions inside a shared L2-normalized 256-dimensional embedding space, enabling zero-shot
+        image classification and cross-modal semantic retrieval via cosine similarity.
+      </p>
 
+      <h2>Dual-Encoder Architecture &amp; Contrastive Alignment</h2>
 
-        <section class="section">
-
-            <div class="project-title-bar">
-
-                <h2>MiniCLIP : Vision-Language Contrastive Model</h2>
-
-                <a href="https://github.com/abhyyshake/Nano_Clip" target="_blank" rel="noopener" class="github-btn">
-                    View on GitHub
-                </a>
-
-            </div>
-
-            <p>
-                MiniCLIP (NanoCLIP) is a from-scratch PyTorch implementation of OpenAI's Contrastive Language-Image
-                Pre-training (CLIP) architecture, engineered specifically as a compact, edge-deployable vision-language
-                model.
-            </p>
-
-            <p>
-                Rather than predicting fixed class labels, MiniCLIP aligns images and natural-language captions inside a
-                shared L2-normalized 256-dimensional embedding space, enabling zero-shot image classification and
-                cross-modal semantic retrieval via cosine similarity.
-            </p>
-
-
-            <!-- ARCHITECTURE -->
-
-            <h3>Dual-Encoder Architecture &amp; Contrastive Alignment</h3>
-
-            <div class="mermaid-card">
-                <pre class="mermaid">
+      <div class="mermaid-card">
+        <pre class="mermaid">
 flowchart LR
     IMG["Image&lt;br/&gt;128&times;128"] --> VIT["4L ViT&lt;br/&gt;16&times;16, 256d"]
     TXT["Caption&lt;br/&gt;&le;64 BPE"] --> TXTE["4L Text&lt;br/&gt;10K, 256d"]
     VIT --> PROJ["L2-Norm&lt;br/&gt;256d Space"]
     TXTE --> PROJ
     PROJ --> LOSS["Cosine InfoNCE&lt;br/&gt;&rarr; ONNX Int8"]
-                </pre>
-                <p class="mermaid-caption">Dual-encoder Vision &amp; Text Transformer architecture with symmetric contrastive alignment and ONNX Int8 export</p>
-            </div>
+        </pre>
+        <p class="mermaid-caption">Dual-encoder Vision &amp; Text Transformer architecture with symmetric contrastive alignment and ONNX Int8 export</p>
+      </div>
 
-            <ul>
-                <li><strong>Vision Encoder (ViT):</strong> Splits <code>128 &times; 128</code> RGB images into 64
-                    non-overlapping <code>16 &times; 16</code> patches via a strided <code>Conv2d</code> stem, prepends
-                    a learnable <code>[CLS]</code> token with learned positional embeddings, and processes them through
-                    4 pre-norm (<code>norm_first=True</code>) Transformer layers (<code>d_model=256</code>, 4 heads,
-                    <code>1024</code> GELU FFN, dropout <code>0.1</code>).</li>
-                <li><strong>Text Encoder &amp; Custom BPE:</strong> Tokenizes captions up to 64 tokens using a custom
-                    10,000-vocab Byte-Pair Encoding tokenizer trained directly on Flickr30k captions, followed by a
-                    4-layer pre-norm Transformer encoder with padding masks and <code>[CLS]</code> projection.</li>
-                <li><strong>Symmetric Contrastive Objective:</strong> Both encoders project to 256-d vectors followed by
-                    <code>LayerNorm</code> and unit L2 normalization. Pairwise cosine similarities are scaled by a
-                    learnable temperature parameter (<code>logit_scale</code> initialized to <code>2.6592</code>,
-                    i.e. <code>ln(1/0.07)</code>) and optimized with symmetric image-to-text and text-to-image
-                    cross-entropy loss.</li>
-            </ul>
+      <ul>
+        <li><strong>Vision Encoder (ViT):</strong> Splits <code>128 &times; 128</code> RGB images
+          into 64 non-overlapping <code>16 &times; 16</code> patches via a strided
+          <code>Conv2d</code> stem, prepends a learnable <code>[CLS]</code> token with learned
+          positional embeddings, and processes them through 4 pre-norm
+          (<code>norm_first=True</code>) Transformer layers (<code>d_model=256</code>, 4 heads,
+          <code>1024</code> GELU FFN, dropout <code>0.1</code>).</li>
+        <li><strong>Text Encoder &amp; Custom BPE:</strong> Tokenizes captions up to 64 tokens using
+          a custom 10,000-vocab Byte-Pair Encoding tokenizer trained directly on Flickr30k captions,
+          followed by a 4-layer pre-norm Transformer encoder with padding masks and
+          <code>[CLS]</code> projection.</li>
+        <li><strong>Symmetric Contrastive Objective:</strong> Both encoders project to 256-d vectors
+          followed by <code>LayerNorm</code> and unit L2 normalization. Pairwise cosine similarities
+          are scaled by a learnable temperature parameter (<code>logit_scale</code> initialized to
+          <code>2.6592</code>, i.e. <code>ln(1/0.07)</code>) and optimized with symmetric
+          image-to-text and text-to-image cross-entropy loss.</li>
+      </ul>
 
-            <div class="spec-table-wrap">
-                <table class="spec-table">
-                    <thead>
-                        <tr>
-                            <th>Component</th>
-                            <th>Configuration</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td><strong>Dataset</strong></td>
-                            <td>Flickr30k (30,000 images &times; 5 captions/image)</td>
-                        </tr>
-                        <tr>
-                            <td><strong>Vision / Text Depth</strong></td>
-                            <td>4 layers, 4 heads, <code>d_model = 256</code>, FFN <code>1024</code>, GELU, Pre-Norm</td>
-                        </tr>
-                        <tr>
-                            <td><strong>Custom Tokenizer</strong></td>
-                            <td>10,000-vocab BPE (HuggingFace Tokenizers), <code>max_len = 64</code></td>
-                        </tr>
-                        <tr>
-                            <td><strong>Training Setup</strong></td>
-                            <td>30 epochs, batch size <code>256</code>, <code>lr = 1e-3</code>, weight decay <code>1e-4</code></td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
+      <div class="spec-table-wrap">
+        <table class="spec-table">
+          <thead>
+            <tr>
+              <th>Component</th>
+              <th>Configuration</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Dataset</strong></td>
+              <td>Flickr30k (30,000 images &times; 5 captions/image)</td>
+            </tr>
+            <tr>
+              <td><strong>Vision / Text Depth</strong></td>
+              <td>4 layers, 4 heads, <code>d_model = 256</code>, FFN <code>1024</code>, GELU, Pre-Norm</td>
+            </tr>
+            <tr>
+              <td><strong>Custom Tokenizer</strong></td>
+              <td>10,000-vocab BPE (HuggingFace Tokenizers), <code>max_len = 64</code></td>
+            </tr>
+            <tr>
+              <td><strong>Training Setup</strong></td>
+              <td>30 epochs, batch size <code>256</code>, <code>lr = 1e-3</code>, weight decay <code>1e-4</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
 
+      <h2>ONNX Dynamic Quantization &amp; Benchmarks</h2>
 
-            <!-- OPTIMIZATION -->
+      <figure class="figure">
+        <button type="button" class="figure-trigger" data-lightbox data-caption="ONNX Runtime FP32 vs Int8 benchmark results">
+          <img src="onnx_result.png" alt="ONNX benchmark results" loading="lazy">
+        </button>
+        <figcaption>FP32 vs. dynamically quantized ONNX Int8 latency and size benchmarks. Click to enlarge.</figcaption>
+      </figure>
 
-            <h3>ONNX Dynamic Quantization &amp; Benchmarks</h3>
+      <p>
+        Post-training dynamic quantization via ONNX Runtime converts weights from
+        <code>Float32</code> to <code>Int8</code>, slashing footprint by ~73% and accelerating CPU
+        inference with only a 1.25% Top-1 accuracy trade-off:
+      </p>
 
-            <div class="project-image-center">
-                <img src="onnx_result.png" alt="ONNX Benchmark Results">
-            </div>
+      <div class="spec-table-wrap">
+        <table class="spec-table">
+          <thead>
+            <tr>
+              <th>Metric</th>
+              <th>Original (FP32)</th>
+              <th>Quantized (ONNX Int8)</th>
+              <th>Delta</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Model Size</strong></td>
+              <td><code>35.57 MB</code></td>
+              <td><code>9.47 MB</code></td>
+              <td>~73% smaller</td>
+            </tr>
+            <tr>
+              <td><strong>Inference Latency</strong></td>
+              <td><code>13.99 ms</code></td>
+              <td><code>10.54 ms</code></td>
+              <td>~25% faster</td>
+            </tr>
+            <tr>
+              <td><strong>Top-1 Accuracy</strong></td>
+              <td><code>90.94%</code></td>
+              <td><code>89.69%</code></td>
+              <td>&minus;1.25%</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
 
-            <p>
-                Post-training dynamic quantization via ONNX Runtime converts weights from <code>Float32</code> to
-                <code>Int8</code>, slashing footprint by ~73% and accelerating CPU inference with only a 1.25% Top-1
-                accuracy trade-off:
-            </p>
+      <h2>Training Dynamics</h2>
 
-            <div class="spec-table-wrap">
-                <table class="spec-table">
-                    <thead>
-                        <tr>
-                            <th>Metric</th>
-                            <th>Original (FP32)</th>
-                            <th>Quantized (ONNX Int8)</th>
-                            <th>Delta</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td><strong>Model Size</strong></td>
-                            <td><code>35.57 MB</code></td>
-                            <td><code>9.47 MB</code></td>
-                            <td>~73% smaller</td>
-                        </tr>
-                        <tr>
-                            <td><strong>Inference Latency</strong></td>
-                            <td><code>13.99 ms</code></td>
-                            <td><code>10.54 ms</code></td>
-                            <td>~25% faster</td>
-                        </tr>
-                        <tr>
-                            <td><strong>Top-1 Accuracy</strong></td>
-                            <td><code>90.94%</code></td>
-                            <td><code>89.69%</code></td>
-                            <td>&minus;1.25%</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
+      <figure class="figure">
+        <button type="button" class="figure-trigger" data-lightbox data-caption="30-epoch training and validation curves">
+          <img src="training_history.png" alt="Training history" loading="lazy">
+        </button>
+        <figcaption>Training and validation convergence over 30 epochs on Flickr30k.</figcaption>
+      </figure>
 
+      <p>
+        Trained for 30 epochs with large contrastive batches (<code>batch_size = 256</code>
+        providing 255 in-batch negatives per pair), the model converged rapidly in the first 10
+        epochs before settling into stable validation alignment.
+      </p>
 
-            <!-- TRAINING -->
+      <h2>Zero-Shot Inference Examples</h2>
 
-            <h3>Training Dynamics</h3>
+      <p>
+        Given an unseen image and candidate text descriptions, MiniCLIP computes L2-normalized
+        embeddings and ranks semantic similarity with temperature-scaled softmax confidence across
+        CPU, CUDA, and Apple MPS:
+      </p>
 
-            <div class="project-image-center">
-                <img src="training_history.png" alt="Training History">
-            </div>
+      <div class="figure-grid">
+        <figure class="figure">
+          <button type="button" class="figure-trigger" data-lightbox data-caption="Zero-shot query result 1">
+            <img src="query-1.png" alt="Query Example 1" loading="lazy">
+          </button>
+        </figure>
+        <figure class="figure">
+          <button type="button" class="figure-trigger" data-lightbox data-caption="Zero-shot query result 2">
+            <img src="query-2.png" alt="Query Example 2" loading="lazy">
+          </button>
+        </figure>
+        <figure class="figure">
+          <button type="button" class="figure-trigger" data-lightbox data-caption="Zero-shot query result 3">
+            <img src="query-3.png" alt="Query Example 3" loading="lazy">
+          </button>
+        </figure>
+      </div>
 
-            <p>
-                Trained for 30 epochs with large contrastive batches (<code>batch_size = 256</code> providing 255
-                in-batch negatives per pair), the model converged rapidly in the first 10 epochs before settling into
-                stable validation alignment.
-            </p>
+      <h2>Query Images</h2>
 
+      <div class="figure-grid">
+        <figure class="figure">
+          <button type="button" class="figure-trigger" data-lightbox data-caption="Query input image 1">
+            <img src="query-img-1.png" alt="Input Image 1" loading="lazy">
+          </button>
+        </figure>
+        <figure class="figure">
+          <button type="button" class="figure-trigger" data-lightbox data-caption="Query input image 2">
+            <img src="query-img-2.png" alt="Input Image 2" loading="lazy">
+          </button>
+        </figure>
+        <figure class="figure">
+          <button type="button" class="figure-trigger" data-lightbox data-caption="Query input image 3">
+            <img src="query-img-3.png" alt="Input Image 3" loading="lazy">
+          </button>
+        </figure>
+      </div>
 
-            <!-- INFERENCE -->
+      <h2>Technology Stack</h2>
+      <p class="stack-line">
+        PyTorch · Vision Transformer (ViT) · HuggingFace Tokenizers (BPE) · ONNX Runtime (Int8 Quantization) · Pillow · Matplotlib · CUDA · Apple MPS
+      </p>
+    </main>
 
-            <h3>Zero-Shot Inference Examples</h3>
+    <footer class="site-footer">
+      <span>© 2026 Abhishek Kapoor</span>
+      <div class="footer-links">
+        <a href="https://github.com/abhyyshake" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://www.linkedin.com/in/abhyyshake/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="mailto:909abhishekkapoor@gmail.com">Email</a>
+      </div>
+    </footer>
+  </div>
 
-            <p>
-                Given an unseen image and candidate text descriptions, MiniCLIP computes L2-normalized embeddings and
-                ranks semantic similarity with temperature-scaled softmax confidence across CPU, CUDA, and Apple MPS:
-            </p>
-
-            <div class="project-image-center">
-                <img src="query-1.png" alt="Query Example 1">
-            </div>
-
-            <div class="project-image-center">
-                <img src="query-2.png" alt="Query Example 2">
-            </div>
-
-            <div class="project-image-center">
-                <img src="query-3.png" alt="Query Example 3">
-            </div>
-
-
-            <!-- INPUTS -->
-
-            <h3>Query Images</h3>
-
-            <div class="project-image-center">
-                <img src="query-img-1.png" alt="Input Image 1">
-            </div>
-
-            <div class="project-image-center">
-                <img src="query-img-2.png" alt="Input Image 2">
-            </div>
-
-            <div class="project-image-center">
-                <img src="query-img-3.png" alt="Input Image 3">
-            </div>
-
-
-            <!-- STACK -->
-
-            <h3>Technology Stack</h3>
-
-            <p>
-                PyTorch, Vision Transformer (ViT), HuggingFace Tokenizers (BPE), ONNX Runtime (Int8 Quantization),
-                Pillow, Matplotlib, CUDA, Apple MPS
-            </p>
-
-
-        </section>
-
-        <footer>
-            © 2026 Abhishek Kapoor
-        </footer>
-
-    </div>
-
-    <script src="../../script.js"></script>
-    <script type="module">
-        import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
-        mermaid.initialize({
-            startOnLoad: true,
-            theme: 'base',
-            flowchart: {
-                curve: 'basis',
-                padding: 10,
-                nodeSpacing: 18,
-                rankSpacing: 24,
-                useMaxWidth: true,
-                htmlLabels: false
-            },
-            themeVariables: {
-                fontFamily: 'IBM Plex Sans, -apple-system, BlinkMacSystemFont, sans-serif',
-                fontSize: '14px',
-                primaryColor: '#fffdf7',
-                primaryTextColor: '#14110f',
-                primaryBorderColor: '#0f2e20',
-                lineColor: '#6f655a',
-                secondaryColor: '#f4eee2',
-                tertiaryColor: '#fbf7ef',
-                clusterBkg: '#f4eee2',
-                clusterBorder: '#b08a3a',
-                edgeLabelBackground: '#fbf7ef'
-            }
-        });
-    </script>
+  <script src="../../script.js"></script>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'base',
+      flowchart: {
+        curve: 'basis',
+        padding: 10,
+        nodeSpacing: 18,
+        rankSpacing: 24,
+        useMaxWidth: true,
+        htmlLabels: false
+      },
+      themeVariables: {
+        fontFamily: 'Inter, -apple-system, BlinkMacSystemFont, sans-serif',
+        fontSize: '13.5px',
+        primaryColor: '#ffffff',
+        primaryTextColor: '#111113',
+        primaryBorderColor: '#27272a',
+        lineColor: '#71717a',
+        secondaryColor: '#f7f7f8',
+        tertiaryColor: '#fafafa',
+        clusterBkg: '#f7f7f8',
+        clusterBorder: '#d4d4da',
+        edgeLabelBackground: '#ffffff'
+      }
+    });
+  </script>
 </body>
 
 </html>

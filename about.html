@@ -2,105 +2,123 @@
 <html lang="en">
 
 <head>
-    <meta charset="UTF-8">
-    <title>About | Abhishek Kapoor</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About | Abhishek Kapoor</title>
+  <meta name="description" content="About Abhishek Kapoor. Curiosity around machine learning, intelligence, consciousness, quantum computing, and building from scratch.">
 
-    <meta name="description" content="About Abhishek Kapoor. Data, AI, intelligence, and curiosity.">
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
-        rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@1,6..72,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
 
-    <div class="wrapper">
+  <div class="page">
+    <header class="site-header">
+      <a href="index.html" class="site-name">Abhishek Kapoor</a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="index.html#blog">Blog</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+    </header>
 
-        <!-- ================= NAVBAR ================= -->
+    <main id="main" class="prose">
+      <h1 class="page-title">About</h1>
 
-        <header class="navbar">
+      <p>
+        Hi, I'm Abhishek. I'm mostly just a curious person who spends a lot of time reading,
+        building, and trying to understand what is happening in machine learning right now.
+      </p>
 
-            <div class="logo">Abhishek Kapoor</div>
+      <p>
+        What pulls me in most is how intelligence emerges, and what it would take to make AI
+        actually intelligent. Spend enough time on that question and you inevitably end up thinking
+        about human consciousness too. How does awareness arise from physical parts? What separates
+        a system that mimics thought from a genuinely intelligent being? I don't have the answers,
+        but those questions are why I'm here.
+      </p>
 
-            <nav>
-                <a href="index.html">Home</a>
-                <a href="about.html">About</a>
-                <a href="index.html#blog">Blog</a>
-                <a href="contact.html">Contact</a>
-            </nav>
+      <p>
+        The only way I really understand something is by building it. Reading about an idea gets you
+        halfway there, but writing things from scratch, breaking them, and watching how they behave
+        is where things finally click. Some things I build turn into working tools, and some remain
+        rough experiments. Either way, building is how I think.
+      </p>
 
-        </header>
+      <figure class="pull-quote">
+        <p>“What I cannot create, I do not understand.”</p>
+        <cite>Richard Feynman</cite>
+      </figure>
 
-        <!-- ================= ABOUT SECTION ================= -->
+      <div class="photo-grid" aria-label="Selected photographs">
+        <button type="button" class="photo-tile" data-lightbox data-caption="Dusk over still water">
+          <img src="images/hero1.jpg" alt="Dusk over mountains and still water" loading="lazy">
+        </button>
+        <button type="button" class="photo-tile" data-lightbox data-caption="Fog across the trees">
+          <img src="images/hero3.jpg" alt="Monochrome trees emerging from thick fog" loading="lazy">
+        </button>
+        <button type="button" class="photo-tile" data-lightbox data-caption="Amber ridges at sunset">
+          <img src="images/photo1.png" alt="Warm amber silhouettes of mountain ridges at sunset" loading="lazy">
+        </button>
+        <button type="button" class="photo-tile" data-lightbox data-caption="Open plateau at first light">
+          <img src="images/photo22.png" alt="Wide dark plateau beneath a pale horizon" loading="lazy">
+        </button>
+        <button type="button" class="photo-tile" data-lightbox data-caption="Golden haze over distant peaks">
+          <img src="images/photo3.png" alt="Distant peaks layered in golden evening haze" loading="lazy">
+        </button>
+        <button type="button" class="photo-tile" data-lightbox data-caption="Quiet dunes under a night sky">
+          <img src="images/photo4.png" alt="Dark dunes beneath a deep blue starry sky" loading="lazy">
+        </button>
+      </div>
 
-        <section class="section">
+      <p>
+        Lately, I have also started learning about quantum computing and quantum machine learning.
+        I am still at the beginning of it, mostly trying to build real intuition for how quantum
+        systems compute and where quantum computing can actually be useful for learning and harder
+        problems.
+      </p>
 
-            <h2>About</h2>
+      <p>
+        More than anything, I just care about understanding how things work, whether it is a
+        learning algorithm, a quantum system, or the human mind. This site is simply where I keep
+        track of what I build and what I am trying to figure out next.
+      </p>
 
-            <p>
-                Hi, I'm Abhishek. I got my hands on a computer early in life, and I've always been the kind of person
-                who wants to know how things actually work under the hood. Over time, that curiosity led me to
-                probability, statistics, and machine learning. What still amazes me most is watching pure mathematics
-                learn parameters directly from raw data and map out complex patterns that would be impossible to write
-                by hand.
-            </p>
+      <section class="content-section" aria-labelledby="lines-heading">
+        <h2 class="section-heading" id="lines-heading">Lines I keep returning to</h2>
+        <ul class="quote-list">
+          <li>
+            <blockquote>“The real complexity is in the data. The algorithms mostly learn to absorb and reflect that complexity.”</blockquote>
+            <cite>Ilya Sutskever</cite>
+          </li>
+          <li>
+            <blockquote>“Understanding intelligence is one of the deepest scientific challenges we face.”</blockquote>
+            <cite>Demis Hassabis</cite>
+          </li>
+          <li>
+            <blockquote>“The important thing is not to stop questioning.”</blockquote>
+            <cite>Albert Einstein</cite>
+          </li>
+        </ul>
+      </section>
+    </main>
 
-            <p>
-                Because I don't like treating models as black boxes, I learn best by building them from scratch. Whether
-                it is training a small language model or a vision encoder from the ground up, writing the math and
-                pipelines myself is how I make sure I actually understand why a model behaves the way it does.
-            </p>
+    <footer class="site-footer">
+      <span>© 2026 Abhishek Kapoor</span>
+      <div class="footer-links">
+        <a href="https://github.com/abhyyshake" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://www.linkedin.com/in/abhyyshake/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="mailto:909abhishekkapoor@gmail.com">Email</a>
+      </div>
+    </footer>
+  </div>
 
-            <blockquote>
-                “What I cannot create, I do not understand.”
-                <br>Richard Feynman
-            </blockquote>
-
-            <div class="image-rotation-wrapper">
-                <img src="images/hero1.jpg" class="rot-img active" alt="Gallery Image">
-                <img src="images/hero3.jpg" class="rot-img" alt="Gallery Image">
-                <img src="images/photo1.png" class="rot-img" alt="Gallery Image">
-                <img src="images/photo22.png" class="rot-img" alt="Gallery Image">
-                <img src="images/photo3.png" class="rot-img" alt="Gallery Image">
-                <img src="images/photo4.png" class="rot-img" alt="Gallery Image">
-            </div>
-
-            <p>
-                Training a good model is only half the job, though. Working on real data problems taught me that
-                machine learning only becomes useful when it lines up with actual business requirements. In practice,
-                that means knowing when cleaner data matters more than a heavier model, and keeping the prediction
-                layer separate from the business logic layer (rules, thresholds, and decisions) so both can change
-                independently without breaking production.
-            </p>
-
-            <p>
-                That same interest in probability and mathematical structure is also what draws me to physics,
-                especially quantum mechanics. The idea that uncertainty is not just missing data, but sits at the
-                foundation of how nature works, ties closely to how I already think about randomness and learning.
-            </p>
-
-            <p>
-                Most of what I know has come from hands-on projects, failed experiments, and long debugging sessions.
-                This site is a simple place to document what I have built, what I learned along the way, and whatever
-                I am curious about next.
-            </p>
-
-        </section>
-
-        <!-- ================= FOOTER ================= -->
-
-        <footer>
-            © 2026 Abhishek Kapoor
-        </footer>
-
-    </div>
-
-    <script src="script.js"></script>
-
+  <script src="script.js"></script>
 </body>
 
 </html>

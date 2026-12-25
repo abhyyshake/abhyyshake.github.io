@@ -2,218 +2,212 @@
 <html lang="en">
 
 <head>
-    <meta charset="UTF-8">
-    <title>OpenMultiRAG | Abhishek Kapoor</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description"
-        content="OpenMultiRAG: Production-grade realtime multimodal RAG system with hybrid dense+BM25 retrieval, Cohere reranking, intent-scoped semantic caching, and RAGAS evaluation.">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
-        rel="stylesheet">
-    <link rel="stylesheet" href="../../style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OpenMultiRAG | Abhishek Kapoor</title>
+  <meta name="description" content="OpenMultiRAG: Production-grade realtime multimodal RAG system with hybrid dense+BM25 retrieval, Cohere reranking, intent-scoped semantic caching, and RAGAS evaluation.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@1,6..72,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../style.css">
 </head>
 
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
 
-    <div class="wrapper">
+  <div class="page">
+    <header class="site-header">
+      <a href="../../index.html" class="site-name">Abhishek Kapoor</a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="../../index.html">Home</a>
+        <a href="../../about.html">About</a>
+        <a href="../../index.html#blog">Blog</a>
+        <a href="../../contact.html">Contact</a>
+      </nav>
+    </header>
 
-        <header class="navbar">
-            <div class="logo">Abhishek Kapoor</div>
-            <nav>
-                <a href="../../index.html">Home</a>
-                <a href="../../about.html">About</a>
-                <a href="../../index.html#blog">Blog</a>
-                <a href="../../contact.html">Contact</a>
-            </nav>
-        </header>
+    <main id="main" class="prose">
+      <a class="back-link" href="../../index.html">← All releases</a>
 
-        <section class="section">
+      <div class="article-header">
+        <h1 class="page-title">OpenMultiRAG : Realtime Multimodal RAG</h1>
+        <div class="article-meta">
+          <span class="article-meta-date">March 2026</span>
+          <a href="https://github.com/abhyyshake/open-realtime-rag" target="_blank" rel="noopener" class="source-link">
+            View on GitHub <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </div>
 
-            <div class="project-title-bar">
+      <p>
+        OpenMultiRAG is a production-grade, realtime Retrieval-Augmented Generation (RAG) platform
+        engineered to ingest complex multi-document PDFs (parsing text, structured tables, and
+        embedded images) and answer cross-document queries with sub-second retrieval and strict
+        source-grounded citations.
+      </p>
 
-                <h2>OpenMultiRAG : Realtime Multimodal RAG</h2>
+      <p>
+        Built around a retrieval-first philosophy and fully containerized with Docker Compose, the
+        system decouples heavy multimodal ingestion from low-latency conversational inference while
+        enforcing PII redaction, prompt-injection guardrails, and end-to-end Langfuse telemetry.
+      </p>
 
-                <a href="https://github.com/abhyyshake/open-realtime-rag" target="_blank" rel="noopener"
-                    class="github-btn">
-                    View on GitHub
-                </a>
+      <h2>Query Orchestration &amp; Hybrid Retrieval Architecture</h2>
 
-            </div>
+      <p>
+        Conversational queries run through a deterministic LangGraph state machine backed by
+        PostgreSQL checkpointing. Crucially, <strong>intent resolution runs before semantic cache
+        lookup</strong> so cache entries are scoped by resolved <code>file_hash</code> and page
+        targets, eliminating cross-document cache collisions (e.g., asking about "page 5" across
+        two different PDFs).
+      </p>
 
-            <p>
-                OpenMultiRAG is a production-grade, realtime Retrieval-Augmented Generation (RAG) platform engineered to
-                ingest complex multi-document PDFs (parsing text, structured tables, and embedded images) and answer
-                cross-document queries with sub-second retrieval and strict source-grounded citations.
-            </p>
-
-            <p>
-                Built around a retrieval-first philosophy and fully containerized with Docker Compose, the system
-                decouples heavy multimodal ingestion from low-latency conversational inference while enforcing PII
-                redaction, prompt-injection guardrails, and end-to-end Langfuse telemetry.
-            </p>
-
-
-            <!-- QUERY & RETRIEVAL ARCHITECTURE -->
-
-            <h3>Query Orchestration &amp; Hybrid Retrieval Architecture</h3>
-
-            <p>
-                Conversational queries run through a deterministic LangGraph state machine backed by PostgreSQL
-                checkpointing. Crucially, <strong>intent resolution runs before semantic cache lookup</strong> so cache
-                entries are scoped by resolved <code>file_hash</code> and page targets, eliminating cross-document
-                cache collisions (e.g., asking about "page 5" across two different PDFs).
-            </p>
-
-            <div class="mermaid-card">
-                <pre class="mermaid">
+      <div class="mermaid-card">
+        <pre class="mermaid">
 flowchart LR
     Q["Query + History"] --> INT["Rewrite &amp; Intent&lt;br/&gt;file_hash + page"]
     INT --> CACHE{"Qdrant Cache"}
     CACHE -- "Miss" --> RET["Qdrant + BM25&lt;br/&gt;RRF + Rerank"]
     RET --> GEN["Groq LLM Gen&lt;br/&gt;+ Citations"]
     CACHE -- "Hit &lt;300ms" --> GEN
-                </pre>
-                <p class="mermaid-caption">LangGraph query flow with intent-scoped semantic caching, hybrid dense+sparse retrieval, and reranking</p>
-            </div>
+        </pre>
+        <p class="mermaid-caption">LangGraph query flow with intent-scoped semantic caching, hybrid dense+sparse retrieval, and reranking</p>
+      </div>
 
-            <ul>
-                <li><strong>Hybrid Dense + Sparse Retrieval:</strong> Combines Cohere Multilingual v3 dense embeddings
-                    in Qdrant with sparse BM25 keyword search in parallel, fusing candidate lists via Reciprocal Rank
-                    Fusion (RRF) and refining precision with Cohere Rerank.</li>
-                <li><strong>Intent-Scoped Semantic Caching:</strong> Stores vector-indexed query answers in Qdrant with
-                    strict similarity thresholds and document-scope filters, serving repeated semantic queries in under
-                    300 ms without leaking context across files.</li>
-                <li><strong>Drift-Free Query Rewriting:</strong> Restricts rewrite context to user-only messages so
-                    prior model verbosity never pollutes follow-up search queries.</li>
-                <li><strong>Guardrails &amp; Citation Verification:</strong> Applies multistage input validation, PII
-                    redaction, prompt-injection detection, and citation cross-validation mapping every claim back to
-                    exact file names, page numbers, and stored figures.</li>
-            </ul>
+      <ul>
+        <li><strong>Hybrid Dense + Sparse Retrieval:</strong> Combines Cohere Multilingual v3 dense
+          embeddings in Qdrant with sparse BM25 keyword search in parallel, fusing candidate lists
+          via Reciprocal Rank Fusion (RRF) and refining precision with Cohere Rerank.</li>
+        <li><strong>Intent-Scoped Semantic Caching:</strong> Stores vector-indexed query answers in
+          Qdrant with strict similarity thresholds and document-scope filters, serving repeated
+          semantic queries in under 300 ms without leaking context across files.</li>
+        <li><strong>Drift-Free Query Rewriting:</strong> Restricts rewrite context to user-only
+          messages so prior model verbosity never pollutes follow-up search queries.</li>
+        <li><strong>Guardrails &amp; Citation Verification:</strong> Applies multistage input
+          validation, PII redaction, prompt-injection detection, and citation cross-validation
+          mapping every claim back to exact file names, page numbers, and stored figures.</li>
+      </ul>
 
+      <h2>Asynchronous Multimodal Ingestion Pipeline</h2>
 
-            <!-- ASYNC MULTIMODAL INGESTION -->
+      <p>
+        Heavy PDF processing is offloaded from FastAPI to Redis Queue (RQ) background workers so the
+        Streamlit UI remains non-blocking, streaming live ingestion progress over Redis Pub/Sub
+        Server-Sent Events (SSE).
+      </p>
 
-            <h3>Asynchronous Multimodal Ingestion Pipeline</h3>
-
-            <p>
-                Heavy PDF processing is offloaded from FastAPI to Redis Queue (RQ) background workers so the Streamlit
-                UI remains non-blocking, streaming live ingestion progress over Redis Pub/Sub Server-Sent Events (SSE).
-            </p>
-
-            <div class="mermaid-card">
-                <pre class="mermaid">
+      <div class="mermaid-card">
+        <pre class="mermaid">
 flowchart LR
     UP["POST /upload&lt;br/&gt;SHA-256"] --> RQ["Redis RQ&lt;br/&gt;+ SSE"]
     RQ --> PARSE["PyMuPDF, Tables&lt;br/&gt;+ Groq Vision"]
     PARSE --> DELTA["Chunk-Hash&lt;br/&gt;Delta Sync"]
     DELTA --> STORE["Qdrant, BM25&lt;br/&gt;MinIO, Postgres"]
-                </pre>
-                <p class="mermaid-caption">Non-blocking multimodal PDF ingestion with incremental chunk-hash delta synchronization</p>
-            </div>
+        </pre>
+        <p class="mermaid-caption">Non-blocking multimodal PDF ingestion with incremental chunk-hash delta synchronization</p>
+      </div>
 
-            <ul>
-                <li><strong>Type-Specific Parsing:</strong> Uses <code>PyMuPDF</code> for layout-aware text extraction,
-                    heuristic-filtered <code>pdfplumber</code> for clean tables, and Groq Vision models to caption
-                    embedded figures (stored persistently in MinIO object storage).</li>
-                <li><strong>Incremental Delta Indexing:</strong> SHA-256 document fingerprinting and per-chunk hashing
-                    compute exact Insert/Update/Delete deltas against Qdrant so unchanged content is never re-embedded.</li>
-                <li><strong>Persistent Thread State:</strong> Integrates LangGraph's <code>AsyncPostgresSaver</code>
-                    with PostgreSQL for durable multi-turn session restoration.</li>
-            </ul>
+      <ul>
+        <li><strong>Type-Specific Parsing:</strong> Uses <code>PyMuPDF</code> for layout-aware text
+          extraction, heuristic-filtered <code>pdfplumber</code> for clean tables, and Groq Vision
+          models to caption embedded figures (stored persistently in MinIO object storage).</li>
+        <li><strong>Incremental Delta Indexing:</strong> SHA-256 document fingerprinting and
+          per-chunk hashing compute exact Insert/Update/Delete deltas against Qdrant so unchanged
+          content is never re-embedded.</li>
+        <li><strong>Persistent Thread State:</strong> Integrates LangGraph's
+          <code>AsyncPostgresSaver</code> with PostgreSQL for durable multi-turn session restoration.</li>
+      </ul>
 
+      <h2>RAGAS Evaluation &amp; Measured Performance</h2>
 
-            <!-- EVALUATION & PERFORMANCE -->
+      <p>
+        Retrieval and generation quality are audited programmatically against
+        <code>golden_dataset.json</code> using the <strong>RAGAS</strong> framework across four core
+        dimensions: <strong>Faithfulness</strong> (hallucination rate),
+        <strong>Answer Relevancy</strong>, <strong>Context Precision</strong>, and
+        <strong>Context Recall</strong>.
+      </p>
 
-            <h3>RAGAS Evaluation &amp; Measured Performance</h3>
+      <div class="spec-table-wrap">
+        <table class="spec-table">
+          <thead>
+            <tr>
+              <th>Metric</th>
+              <th>Measured Value</th>
+              <th>Context</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Average Response Latency</strong></td>
+              <td><code>~770 ms</code></td>
+              <td>End-to-end hybrid retrieval + Groq generation</td>
+            </tr>
+            <tr>
+              <td><strong>P95 Latency</strong></td>
+              <td><code>&lt; 1.2 s</code></td>
+              <td>Full multi-document pipeline under load</td>
+            </tr>
+            <tr>
+              <td><strong>Semantic Cache Hit</strong></td>
+              <td><code>&lt; 300 ms</code></td>
+              <td>Intent-scoped Qdrant vector cache bypass</td>
+            </tr>
+            <tr>
+              <td><strong>Observability</strong></td>
+              <td>Langfuse Traces</td>
+              <td>Explicit flush boundaries across API and RQ workers</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
 
-            <p>
-                Retrieval and generation quality are audited programmatically against <code>golden_dataset.json</code>
-                using the <strong>RAGAS</strong> framework across four core dimensions: <strong>Faithfulness</strong>
-                (hallucination rate), <strong>Answer Relevancy</strong>, <strong>Context Precision</strong>, and
-                <strong>Context Recall</strong>.
-            </p>
+      <h2>Technology Stack</h2>
+      <p class="stack-line">
+        FastAPI · Streamlit · LangGraph · LangChain · Groq (Llama &amp; Vision) · Cohere (Multilingual v3 Embeddings &amp; Rerank) · BM25 · Qdrant · PostgreSQL · Redis / RQ · MinIO · RAGAS · Langfuse · Docker Compose
+      </p>
+    </main>
 
-            <div class="spec-table-wrap">
-                <table class="spec-table">
-                    <thead>
-                        <tr>
-                            <th>Metric</th>
-                            <th>Measured Value</th>
-                            <th>Context</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td><strong>Average Response Latency</strong></td>
-                            <td><code>~770 ms</code></td>
-                            <td>End-to-end hybrid retrieval + Groq generation</td>
-                        </tr>
-                        <tr>
-                            <td><strong>P95 Latency</strong></td>
-                            <td><code>&lt; 1.2 s</code></td>
-                            <td>Full multi-document pipeline under load</td>
-                        </tr>
-                        <tr>
-                            <td><strong>Semantic Cache Hit</strong></td>
-                            <td><code>&lt; 300 ms</code></td>
-                            <td>Intent-scoped Qdrant vector cache bypass</td>
-                        </tr>
-                        <tr>
-                            <td><strong>Observability</strong></td>
-                            <td>Langfuse Traces</td>
-                            <td>Explicit flush boundaries across API and RQ workers</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
+    <footer class="site-footer">
+      <span>© 2026 Abhishek Kapoor</span>
+      <div class="footer-links">
+        <a href="https://github.com/abhyyshake" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://www.linkedin.com/in/abhyyshake/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="mailto:909abhishekkapoor@gmail.com">Email</a>
+      </div>
+    </footer>
+  </div>
 
-
-            <h3>Technology Stack</h3>
-
-            <p>
-                FastAPI, Streamlit, LangGraph, LangChain, Groq (Llama &amp; Vision), Cohere (Multilingual v3 Embeddings
-                &amp; Rerank), BM25, Qdrant, PostgreSQL, Redis / RQ, MinIO, RAGAS, Langfuse, Docker Compose
-            </p>
-
-        </section>
-
-        <footer>
-            © 2026 Abhishek Kapoor
-        </footer>
-
-    </div>
-
-    <script src="../../script.js"></script>
-    <script type="module">
-        import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
-        mermaid.initialize({
-            startOnLoad: true,
-            theme: 'base',
-            flowchart: {
-                curve: 'basis',
-                padding: 10,
-                nodeSpacing: 18,
-                rankSpacing: 24,
-                useMaxWidth: true,
-                htmlLabels: false
-            },
-            themeVariables: {
-                fontFamily: 'IBM Plex Sans, -apple-system, BlinkMacSystemFont, sans-serif',
-                fontSize: '14px',
-                primaryColor: '#fffdf7',
-                primaryTextColor: '#14110f',
-                primaryBorderColor: '#0f2e20',
-                lineColor: '#6f655a',
-                secondaryColor: '#f4eee2',
-                tertiaryColor: '#fbf7ef',
-                clusterBkg: '#f4eee2',
-                clusterBorder: '#b08a3a',
-                edgeLabelBackground: '#fbf7ef'
-            }
-        });
-    </script>
+  <script src="../../script.js"></script>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'base',
+      flowchart: {
+        curve: 'basis',
+        padding: 10,
+        nodeSpacing: 18,
+        rankSpacing: 24,
+        useMaxWidth: true,
+        htmlLabels: false
+      },
+      themeVariables: {
+        fontFamily: 'Inter, -apple-system, BlinkMacSystemFont, sans-serif',
+        fontSize: '13.5px',
+        primaryColor: '#ffffff',
+        primaryTextColor: '#111113',
+        primaryBorderColor: '#27272a',
+        lineColor: '#71717a',
+        secondaryColor: '#f7f7f8',
+        tertiaryColor: '#fafafa',
+        clusterBkg: '#f7f7f8',
+        clusterBorder: '#d4d4da',
+        edgeLabelBackground: '#ffffff'
+      }
+    });
+  </script>
 </body>
 
 </html>

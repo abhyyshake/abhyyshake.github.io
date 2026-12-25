@@ -3,65 +3,55 @@
 
 <head>
   <meta charset="UTF-8">
-  <title>Customer Churn Prediction using Machine Learning and MLOps | Abhishek Kapoor</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-  <meta name="description"
-    content="End-to-end MLOps platform for real-time subscriber churn prediction on 100M+ rows using Dask, LightGBM, MLflow, DVC, FastAPI, Prometheus, Grafana, and Evidently AI.">
+  <title>Customer Churn Prediction using Machine Learning and MLOps | Abhishek Kapoor</title>
+  <meta name="description" content="End-to-end MLOps platform for real-time subscriber churn prediction on 100M+ rows using Dask, LightGBM, MLflow, DVC, FastAPI, Prometheus, Grafana, and Evidently AI.">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link
-    href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
-    rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@1,6..72,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../../style.css">
 </head>
 
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
 
-  <div class="wrapper">
-
-    <header class="navbar">
-
-      <div class="logo">Abhishek Kapoor</div>
-
-      <nav>
+  <div class="page">
+    <header class="site-header">
+      <a href="../../index.html" class="site-name">Abhishek Kapoor</a>
+      <nav class="site-nav" aria-label="Primary">
         <a href="../../index.html">Home</a>
         <a href="../../about.html">About</a>
         <a href="../../index.html#blog">Blog</a>
         <a href="../../contact.html">Contact</a>
       </nav>
-
     </header>
 
+    <main id="main" class="prose">
+      <a class="back-link" href="../../index.html">← All releases</a>
 
-    <section class="section">
-
-      <div class="project-title-bar">
-
-        <h2>Customer Churn Prediction using Machine Learning and MLOps</h2>
-
-        <a href="https://github.com/abhyyshake/kkbox_churn_prediction" target="_blank" rel="noopener"
-          class="github-btn">
-          View on GitHub
-        </a>
-
+      <div class="article-header">
+        <h1 class="page-title">Customer Churn Prediction using Machine Learning and MLOps</h1>
+        <div class="article-meta">
+          <span class="article-meta-date">August 2025</span>
+          <a href="https://github.com/abhyyshake/kkbox_churn_prediction" target="_blank" rel="noopener" class="source-link">
+            View on GitHub <span aria-hidden="true">↗</span>
+          </a>
+        </div>
       </div>
 
       <p>
-        An end-to-end production MLOps platform predicting 30-day subscriber churn across nearly 1 million KKBox music
-        streaming users and 100M+ raw transaction and listening-log events.
+        An end-to-end production MLOps platform predicting 30-day subscriber churn across nearly 1
+        million KKBox music streaming users and 100M+ raw transaction and listening-log events.
       </p>
 
       <p>
-        Designed around a Lakehouse storage layout, strict temporal leakage controls, zero training-serving skew,
-        automated CI/CD via GitHub Actions and Docker Hub, and continuous drift and latency observability.
+        Designed around a Lakehouse storage layout, strict temporal leakage controls, zero
+        training-serving skew, automated CI/CD via GitHub Actions and Docker Hub, and continuous
+        drift and latency observability.
       </p>
 
-
-      <!-- ARCHITECTURE -->
-
-      <h3>System Architecture</h3>
+      <h2>System Architecture</h2>
 
       <div class="mermaid-card">
         <pre class="mermaid">
@@ -71,31 +61,28 @@ flowchart LR
     FE --> TRAIN["5-Fold LightGBM&lt;br/&gt;MLflow Registry"]
     TRAIN --> API["FastAPI + Docker&lt;br/&gt;Prometheus / Evidently"]
         </pre>
-        <p class="mermaid-caption">Lakehouse-to-production MLOps pipeline with DVC versioning, zero-skew serving, and
-          drift monitoring</p>
+        <p class="mermaid-caption">Lakehouse-to-production MLOps pipeline with DVC versioning, zero-skew serving, and drift monitoring</p>
       </div>
 
       <ul>
-        <li><strong>Lakehouse Storage &amp; Distributed ETL:</strong> Raw Bronze CSVs in S3-compatible MinIO are
-          streamed in chunks via <code>s3fs</code> and <code>Dask</code>, compressed into Silver Parquet tables, and
-          versioned with <code>DVC</code> without exceeding host memory.</li>
-        <li><strong>Strict Temporal Leakage Barricade:</strong> All behavioral features are snapshotted strictly at
-          <code>2017-02-28</code> to predict 30-day renewal survival for subscriptions expiring in March 2017,
-          preventing future transactions or mid-month cancellations from leaking into training.
-        </li>
-        <li><strong>Schema &amp; Quality Gates:</strong> <code>Pandera</code> validates feature schemas prior to
-          training, while <code>Pytest</code> and <code>Flake8</code> guard feature math (including division-by-zero
-          edge cases) and API health in CI.</li>
+        <li><strong>Lakehouse Storage &amp; Distributed ETL:</strong> Raw Bronze CSVs in
+          S3-compatible MinIO are streamed in chunks via <code>s3fs</code> and <code>Dask</code>,
+          compressed into Silver Parquet tables, and versioned with <code>DVC</code> without
+          exceeding host memory.</li>
+        <li><strong>Strict Temporal Leakage Barricade:</strong> All behavioral features are
+          snapshotted strictly at <code>2017-02-28</code> to predict 30-day renewal survival for
+          subscriptions expiring in March 2017, preventing future transactions or mid-month
+          cancellations from leaking into training.</li>
+        <li><strong>Schema &amp; Quality Gates:</strong> <code>Pandera</code> validates feature
+          schemas prior to training, while <code>Pytest</code> and <code>Flake8</code> guard feature
+          math (including division-by-zero edge cases) and API health in CI.</li>
       </ul>
 
-
-      <!-- DOMAIN INSIGHTS & FEATURE ENGINEERING -->
-
-      <h3>Behavioral Insights &amp; Feature Engineering</h3>
+      <h2>Behavioral Insights &amp; Feature Engineering</h2>
 
       <p>
-        Distilling 100M+ user activity and billing events into 36 aggregated Gold features uncovered several
-        non-intuitive churn drivers that directly shaped feature design:
+        Distilling 100M+ user activity and billing events into 36 aggregated Gold features uncovered
+        several non-intuitive churn drivers that directly shaped feature design:
       </p>
 
       <div class="spec-table-wrap">
@@ -110,8 +97,7 @@ flowchart LR
           <tbody>
             <tr>
               <td><strong>Promotional Sensitivity</strong></td>
-              <td><code>8.95%</code> (0 promos) &rarr; <code>88.47%</code> (1&ndash;2) &rarr; <code>100%</code> (&gt;2
-                promos)</td>
+              <td><code>8.95%</code> (0 promos) &rarr; <code>88.47%</code> (1&ndash;2) &rarr; <code>100%</code> (&gt;2 promos)</td>
               <td>Engineered <code>promo_ratio</code> to flag discount-dependent accounts</td>
             </tr>
             <tr>
@@ -134,49 +120,46 @@ flowchart LR
       </div>
 
       <ul>
-        <li><strong>Domain-Aware Cleaning:</strong> Invalid ages (<code>&le; 0</code> or <code>&gt; 100</code>) are
-          imputed using training-split median (<code>28.0</code>); daily listening time is clipped at
-          <code>86,400 s</code> to suppress bot/shared-account anomalies; missing recency defaults to <code>-1</code>
-          for clean LightGBM tree routing.
-        </li>
-        <li><strong>Segmentation &amp; Anomaly Workbench:</strong> An accompanying Streamlit workbench combines RFM
-          segmentation (Champions, Lost, Discount Sensitive), PCA projections, KMeans clustering, and DBSCAN anomaly
-          detection.</li>
+        <li><strong>Domain-Aware Cleaning:</strong> Invalid ages (<code>&le; 0</code> or
+          <code>&gt; 100</code>) are imputed using training-split median (<code>28.0</code>); daily
+          listening time is clipped at <code>86,400 s</code> to suppress bot/shared-account
+          anomalies; missing recency defaults to <code>-1</code> for clean LightGBM tree routing.</li>
+        <li><strong>Segmentation &amp; Anomaly Workbench:</strong> An accompanying Streamlit
+          workbench combines RFM segmentation (Champions, Lost, Discount Sensitive), PCA projections,
+          KMeans clustering, and DBSCAN anomaly detection.</li>
       </ul>
 
-
-      <!-- TRAINING -->
-
-      <h3>Zero-Skew Training Pipeline</h3>
+      <h2>Zero-Skew Training Pipeline</h2>
 
       <p>
-        To eliminate training-serving skew, all custom feature transformations, scaling, and the LightGBM
-        classifier are encapsulated inside a single serialized Scikit-learn <code>Pipeline</code>, ensuring the
-        FastAPI service executes the exact same preprocessing code path as training.
+        To eliminate training-serving skew, all custom feature transformations, scaling, and the
+        LightGBM classifier are encapsulated inside a single serialized Scikit-learn
+        <code>Pipeline</code>, ensuring the FastAPI service executes the exact same preprocessing
+        code path as training.
       </p>
 
       <ul>
-        <li><strong>Model &amp; Validation:</strong> 5-fold cross-validated LightGBM (<code>objective="binary"</code>,
-          <code>metric="auc"</code>, <code>n_estimators=1000</code>, <code>learning_rate=0.05</code>,
-          <code>num_leaves=31</code>, <code>subsample=0.8</code>, <code>colsample_bytree=0.8</code>, L1/L2
-          regularization <code>0.1</code>).
-        </li>
-        <li><strong>Full Lineage:</strong> Every trained artifact links its Git commit hash, DVC dataset hash, and
-          MLflow run ID for deterministic reproduction.</li>
+        <li><strong>Model &amp; Validation:</strong> 5-fold cross-validated LightGBM
+          (<code>objective="binary"</code>, <code>metric="auc"</code>,
+          <code>n_estimators=1000</code>, <code>learning_rate=0.05</code>,
+          <code>num_leaves=31</code>, <code>subsample=0.8</code>,
+          <code>colsample_bytree=0.8</code>, L1/L2 regularization <code>0.1</code>).</li>
+        <li><strong>Full Lineage:</strong> Every trained artifact links its Git commit hash, DVC
+          dataset hash, and MLflow run ID for deterministic reproduction.</li>
       </ul>
 
+      <h2>Production Deployment</h2>
 
-      <!-- DEPLOYMENT -->
-
-      <h3>Production Deployment</h3>
-
-      <div class="project-image-center">
-        <img src="fastapi.png" alt="FastAPI Inference Service">
-      </div>
+      <figure class="figure">
+        <button type="button" class="figure-trigger" data-lightbox data-caption="FastAPI inference service">
+          <img src="fastapi.png" alt="FastAPI inference service" loading="lazy">
+        </button>
+        <figcaption>Pydantic-validated FastAPI REST inference service. Click to enlarge.</figcaption>
+      </figure>
 
       <p>
-        The serialized pipeline is served behind a Pydantic-validated FastAPI REST service packaged in Docker and
-        published automatically to Docker Hub via GitHub Actions.
+        The serialized pipeline is served behind a Pydantic-validated FastAPI REST service packaged
+        in Docker and published automatically to Docker Hub via GitHub Actions.
       </p>
 
       <ul>
@@ -185,32 +168,32 @@ flowchart LR
         <li>Config-driven YAML hyperparameters and automated CI/CD image builds</li>
       </ul>
 
+      <h2>Experiment Tracking &amp; Model Registry</h2>
 
-      <!-- TRACKING -->
-
-      <h3>Experiment Tracking &amp; Model Registry</h3>
-
-      <div class="project-image-center">
-        <img src="mlflow.png" alt="MLflow Tracking">
-      </div>
+      <figure class="figure">
+        <button type="button" class="figure-trigger" data-lightbox data-caption="MLflow tracking and model registry">
+          <img src="mlflow.png" alt="MLflow tracking dashboard" loading="lazy">
+        </button>
+        <figcaption>MLflow experiment tracking and versioned model pipelines backed by PostgreSQL and MinIO.</figcaption>
+      </figure>
 
       <p>
-        MLflow backed by PostgreSQL and MinIO tracks per-fold AUC metrics, hyperparameters, and versioned model
-        pipelines across every experiment run.
+        MLflow backed by PostgreSQL and MinIO tracks per-fold AUC metrics, hyperparameters, and
+        versioned model pipelines across every experiment run.
       </p>
 
+      <h2>Monitoring &amp; Drift Observability</h2>
 
-      <!-- MONITORING -->
-
-      <h3>Monitoring &amp; Drift Observability</h3>
-
-      <div class="project-image-center">
-        <img src="grafana.png" alt="Grafana Dashboard">
-      </div>
+      <figure class="figure">
+        <button type="button" class="figure-trigger" data-lightbox data-caption="Grafana operational and drift monitoring dashboard">
+          <img src="grafana.png" alt="Grafana monitoring dashboard" loading="lazy">
+        </button>
+        <figcaption>Real-time serving latency, throughput, and drift dashboards in Grafana.</figcaption>
+      </figure>
 
       <p>
-        Production serving health and input distributions are continuously monitored using Prometheus, Grafana, and
-        Evidently AI:
+        Production serving health and input distributions are continuously monitored using
+        Prometheus, Grafana, and Evidently AI:
       </p>
 
       <ul>
@@ -219,22 +202,20 @@ flowchart LR
         <li>Automated statistical data drift detection via Evidently AI</li>
       </ul>
 
-
-      <!-- TECH STACK -->
-
-      <h3>Technology Stack</h3>
-
-      <p>
-        Python, Dask, PyArrow, LightGBM, Scikit-learn Pipelines, Pandera, MLflow, DVC, MinIO, PostgreSQL, FastAPI,
-        Docker, GitHub Actions, Prometheus, Grafana, Evidently AI, Streamlit, Pytest
+      <h2>Technology Stack</h2>
+      <p class="stack-line">
+        Python · Dask · PyArrow · LightGBM · Scikit-learn Pipelines · Pandera · MLflow · DVC · MinIO · PostgreSQL · FastAPI · Docker · GitHub Actions · Prometheus · Grafana · Evidently AI · Streamlit · Pytest
       </p>
+    </main>
 
-    </section>
-
-    <footer>
-      © 2026 Abhishek Kapoor
+    <footer class="site-footer">
+      <span>© 2026 Abhishek Kapoor</span>
+      <div class="footer-links">
+        <a href="https://github.com/abhyyshake" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://www.linkedin.com/in/abhyyshake/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="mailto:909abhishekkapoor@gmail.com">Email</a>
+      </div>
     </footer>
-
   </div>
 
   <script src="../../script.js"></script>
@@ -252,17 +233,17 @@ flowchart LR
         htmlLabels: false
       },
       themeVariables: {
-        fontFamily: 'IBM Plex Sans, -apple-system, BlinkMacSystemFont, sans-serif',
-        fontSize: '14px',
-        primaryColor: '#fffdf7',
-        primaryTextColor: '#14110f',
-        primaryBorderColor: '#0f2e20',
-        lineColor: '#6f655a',
-        secondaryColor: '#f4eee2',
-        tertiaryColor: '#fbf7ef',
-        clusterBkg: '#f4eee2',
-        clusterBorder: '#b08a3a',
-        edgeLabelBackground: '#fbf7ef'
+        fontFamily: 'Inter, -apple-system, BlinkMacSystemFont, sans-serif',
+        fontSize: '13.5px',
+        primaryColor: '#ffffff',
+        primaryTextColor: '#111113',
+        primaryBorderColor: '#27272a',
+        lineColor: '#71717a',
+        secondaryColor: '#f7f7f8',
+        tertiaryColor: '#fafafa',
+        clusterBkg: '#f7f7f8',
+        clusterBorder: '#d4d4da',
+        edgeLabelBackground: '#ffffff'
       }
     });
   </script>

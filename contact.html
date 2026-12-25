@@ -3,88 +3,76 @@
 
 <head>
   <meta charset="UTF-8">
-
-  <title>Contact | Abhishek Kapoor</title>
-
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
+  <title>Contact | Abhishek Kapoor</title>
   <meta name="description" content="Get in touch with Abhishek Kapoor.">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@1,6..72,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
 
-  <div class="wrapper">
-
-    <!-- ================= NAVBAR ================= -->
-
-    <header class="navbar">
-
-      <div class="logo">Abhishek Kapoor</div>
-
-      <nav>
+  <div class="page">
+    <header class="site-header">
+      <a href="index.html" class="site-name">Abhishek Kapoor</a>
+      <nav class="site-nav" aria-label="Primary">
         <a href="index.html">Home</a>
         <a href="about.html">About</a>
         <a href="index.html#blog">Blog</a>
         <a href="contact.html">Contact</a>
       </nav>
-
     </header>
 
+    <main id="main">
+      <h1 class="page-title">Get in Touch</h1>
 
-    <!-- ================= CONTACT SECTION ================= -->
-
-    <section class="section contact-section">
-
-      <h2>Get in Touch</h2>
-
-      <p>
-        If you are interested in AI systems, research, engineering,
-        or thoughtful technical conversations,
-        feel free to reach out.
+      <p class="contact-lead">
+        If you are interested in AI systems, research, engineering, or thoughtful technical
+        conversations, feel free to reach out.
       </p>
 
-      <p>
-        I am always open to discussing ideas, projects,
-        and collaborations that involve building
+      <p class="contact-lead">
+        I am always open to discussing ideas, projects, and collaborations that involve building
         meaningful and well engineered systems.
       </p>
 
+      <ul class="contact-list">
+        <li class="contact-row">
+          <span class="contact-label">Email</span>
+          <span class="contact-value">
+            <a href="mailto:909abhishekkapoor@gmail.com">909abhishekkapoor@gmail.com</a>
+            <button type="button" class="copy-btn" data-copy="909abhishekkapoor@gmail.com">Copy</button>
+          </span>
+        </li>
 
-      <p>
-        <strong>LinkedIn</strong>
-        <a href="https://www.linkedin.com/in/abhyyshake/" target="_blank" rel="noopener">
-          linkedin.com/in/abhyyshake
-        </a>
-      </p>
+        <li class="contact-row">
+          <span class="contact-label">GitHub</span>
+          <span class="contact-value">
+            <a href="https://github.com/abhyyshake" target="_blank" rel="noopener">github.com/abhyyshake</a>
+          </span>
+        </li>
 
-      <p>
-        <strong>GitHub</strong>
-        <a href="https://github.com/abhyyshake" target="_blank" rel="noopener">
-          github.com/abhyyshake
-        </a>
-      </p>
+        <li class="contact-row">
+          <span class="contact-label">LinkedIn</span>
+          <span class="contact-value">
+            <a href="https://www.linkedin.com/in/abhyyshake/" target="_blank" rel="noopener">linkedin.com/in/abhyyshake</a>
+          </span>
+        </li>
+      </ul>
+    </main>
 
-
-      <p>
-        <strong>Email</strong>
-        <a href="mailto:909abhishekkapoor@gmail.com">
-          909abhishekkapoor@gmail.com
-        </a>
-      </p>
-
-    </section>
-
-    <!-- ================= FOOTER ================= -->
-
-    <footer>
-      © 2026 Abhishek Kapoor
+    <footer class="site-footer">
+      <span>© 2026 Abhishek Kapoor</span>
+      <div class="footer-links">
+        <a href="https://github.com/abhyyshake" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://www.linkedin.com/in/abhyyshake/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="mailto:909abhishekkapoor@gmail.com">Email</a>
+      </div>
     </footer>
-
   </div>
 
   <script src="script.js"></script>
