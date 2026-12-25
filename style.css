@@ -148,7 +148,7 @@ code {
 .page {
   max-width: var(--measure);
   margin: 0 auto;
-  padding: clamp(2.25rem, 6vh, 4.25rem) clamp(1.25rem, 4vw, 1.75rem) clamp(3rem, 7vh, 5rem);
+  padding: clamp(1.5rem, 3.5vh, 2.25rem) clamp(1.25rem, 4vw, 1.75rem) clamp(3rem, 6vh, 4.5rem);
 }
 
 .site-header {
@@ -156,7 +156,9 @@ code {
   align-items: baseline;
   justify-content: space-between;
   gap: 1.5rem;
-  margin-bottom: clamp(3rem, 7.5vh, 5rem);
+  padding-bottom: 1.05rem;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: clamp(1.85rem, 4.2vh, 2.65rem);
 }
 
 .site-name {
@@ -203,49 +205,51 @@ code {
 .hero {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 2.5rem;
-  margin-bottom: clamp(3.25rem, 7vh, 4.75rem);
+  align-items: stretch;
+  gap: 2rem;
+  margin-bottom: clamp(2.25rem, 4.5vh, 3rem);
+}
+
+.hero-copy {
+  display: flex;
+  flex-direction: column;
 }
 
 .hero-role {
-  font-size: 0.875rem;
+  font-size: 0.84375rem;
   font-weight: 400;
   color: var(--muted);
-  margin-bottom: 0.7rem;
+  margin-bottom: 0.35rem;
 }
 
 .hero-headline {
   font-family: var(--font-serif);
   font-style: italic;
   font-weight: 400;
-  font-size: clamp(1.7rem, 1.4rem + 1.15vw, 2.25rem);
-  line-height: 1.22;
-  letter-spacing: -0.015em;
+  font-size: clamp(1.2rem, 1.08rem + 0.42vw, 1.38rem);
+  line-height: 1.35;
+  letter-spacing: -0.01em;
   color: var(--ink);
-  margin-bottom: 1.35rem;
+  text-wrap: pretty;
+  margin-bottom: 0.85rem;
 }
 
-.hero-links {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.35rem 1.15rem;
-  font-size: 0.875rem;
+.hero-visual {
+  width: 100%;
+  margin-top: auto;
+  content-visibility: auto;
+  contain-intrinsic-size: auto none auto 92px;
 }
 
-.hero-links a {
-  color: var(--muted);
-  text-decoration-color: var(--border);
-}
-
-.hero-links a:hover {
-  color: var(--ink);
-  text-decoration-color: var(--ink);
+.neural-canvas {
+  display: block;
+  width: 100%;
+  height: 92px;
+  cursor: pointer;
 }
 
 .hero-portrait {
-  width: 9.75rem;
+  width: 9.5rem;
   aspect-ratio: 4 / 5;
   height: auto;
   object-fit: cover;
@@ -260,7 +264,7 @@ code {
    ========================================================================== */
 
 .content-section {
-  margin-top: clamp(3rem, 6.5vh, 4.25rem);
+  margin-top: clamp(2.25rem, 4.5vh, 3rem);
 }
 
 .section-heading {
@@ -899,6 +903,7 @@ a.work-row:hover .work-arrow {
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   *,
   *::before,
   *::after {
